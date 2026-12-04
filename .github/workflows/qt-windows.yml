@@ -38,6 +38,8 @@ jobs:
           Copy-Item build-native/Release/PalmPlay.exe dist/PalmPlay/
           windeployqt --release --no-translations --qmldir native/qml dist/PalmPlay/PalmPlay.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          @('[Paths]', 'Plugins=.', 'QmlImports=qml') | Set-Content dist/PalmPlay/qt.conf -Encoding ascii
+          Copy-Item "$env:QT_ROOT_DIR/plugins/platforms/qoffscreen.dll" dist/PalmPlay/platforms/
           Copy-Item native/README.md dist/PalmPlay/README.md
           Copy-Item native/vendor/licenses dist/PalmPlay/licenses -Recurse
           python native/tools/fetch_gestures.py dist/PalmPlay/gestures
@@ -63,7 +65,7 @@ jobs:
               try { $peak = [Math]::Max($peak, $p.WorkingSet64) } catch {}
               Start-Sleep -Milliseconds 100
             }
-            if (-not $p.HasExited) { $p.Kill(); throw "Qt smoke timed out for $media" }
+            if (-not $p.HasExited) { $p.Kill(); Get-Content smoke.txt; throw "Qt smoke timed out for $media" }
             Write-Host ("Sampled peak Windows working set: {0:N1} MiB" -f ($peak / 1MB))
             $p.Refresh()
             Write-Host "Playback smoke for $media"
@@ -123,6 +125,24 @@ jobs:
             Get-Content ($case.name + '.txt')
             if ($p.ExitCode -ne 0) { throw "$($case.name) failed ($($p.ExitCode))" }
           }
+      - name: Start with the real Windows window plugin
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'windows'
+          $env:QT_QUICK_BACKEND = 'software'
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
+          $one = (Resolve-Path ui/demo.mp4).Path
+          $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
+          $subtitle = (Resolve-Path native/tests/demo.srt).Path
+          Remove-Item dist/PalmPlay/platforms/qoffscreen.dll
+          $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--launch-smoke', '--launch-caption', ('"' + $subtitle + '"'), ('"' + $one + '"'), ('"' + $two + '"')) -PassThru -RedirectStandardError windows-shell.txt
+          if (-not $p.WaitForExit(15000)) { $p.Kill(); Get-Content windows-shell.txt; throw "Windows window test timed out" }
+          Get-Content windows-shell.txt
+          if ($p.ExitCode -ne 0) { throw "Windows window test failed ($($p.ExitCode))" }
       - name: Package validated ZIP
         shell: pwsh
         run: |
