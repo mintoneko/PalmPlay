@@ -32,8 +32,6 @@ ApplicationWindow {
     property bool playbackProblem: false
     onProblemChanged: if (!problem) playbackProblem = false
     property bool repeat: false
-    property bool cropVideo: false
-    property bool keepControlsVisible: false
     // Keep settings reachable even when the Windows work area is short.
     component OptionMenu: Menu {
         required property var hostWindow
@@ -273,7 +271,7 @@ ApplicationWindow {
         objectName: "videoSurface"
         anchors.fill: parent
         clip: true
-        fillMode: app.cropVideo ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
+        fillMode: lifecycle.cropVideo ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
         Component.onCompleted: enginePlayer.videoOutput = picture
     }
     DropArea { anchors.fill: parent; onDropped: function(drop) { if (drop.hasUrls && app.acceptFiles(drop.urls)) drop.acceptProposedAction() } }
@@ -348,7 +346,7 @@ ApplicationWindow {
         // Platform themes and text scaling can increase native control heights.
         height: Math.ceil(controlsLayout.implicitHeight) + 14
         radius: 13; color: "#e6232635"; border.color: "#46495d"
-        visible: app.keepControlsVisible || app.uiAwake || !app.playing
+        visible: lifecycle.keepControlsVisible || app.uiAwake || !app.playing
                  || controlsHover.hovered || options.visible || app.showList
         HoverHandler { id: controlsHover }
         ColumnLayout {
@@ -476,14 +474,14 @@ ApplicationWindow {
                 MenuItem {
                     text: "填满画面（裁剪边缘）"
                     checkable: true
-                    checked: app.cropVideo
-                    onTriggered: app.cropVideo = checked
+                    checked: lifecycle.cropVideo
+                    onTriggered: lifecycle.cropVideo = checked
                 }
                 MenuItem {
                     text: "始终显示控制栏"
                     checkable: true
-                    checked: app.keepControlsVisible
-                    onTriggered: app.keepControlsVisible = checked
+                    checked: lifecycle.keepControlsVisible
+                    onTriggered: lifecycle.keepControlsVisible = checked
                 }
                 MenuItem {
                     text: "兼容模式：仅软件解码" +

@@ -78,6 +78,22 @@ std::optional<int> SmokeCases::early(QGuiApplication &app, CaptionTrack &caption
         history.setEnabled(true);
         pass = pass && history.restore(file, 20000) == 0;
         qInfo() << "Resume saves, skips final seconds and clears on switch-off:" << pass;
+        QMediaPlayer player;
+        {
+            PlaybackLifecycle preferences(player, history, isolated, false);
+            pass = pass && !preferences.cropVideo() && !preferences.keepControlsVisible();
+            preferences.setCropVideo(true);
+            preferences.setKeepControlsVisible(true);
+            isolated.sync();
+            pass = pass && isolated.status() == QSettings::NoError;
+        }
+        QSettings reopened(temp.filePath("settings.ini"), QSettings::IniFormat);
+        ResumeStore reopenedHistory(reopened);
+        const PlaybackLifecycle reopenedPreferences(player, reopenedHistory, reopened, false);
+        const bool appearanceSaved = reopenedPreferences.cropVideo() &&
+                                     reopenedPreferences.keepControlsVisible();
+        qInfo() << "Appearance preferences survive reopening:" << appearanceSaved;
+        pass = pass && appearanceSaved;
         return pass ? 0 : 15;
     }
     return std::nullopt;
@@ -187,10 +203,11 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
             QMetaObject::invokeMethod(window, "compactAt", Q_RETURN_ARG(QVariant, wide),
                                       Q_ARG(QVariant, QVariant(1160))) && !wide.toBool();
         const auto *videoSurface = window->findChild<QObject *>("videoSurface");
+        lifecycle.setCropVideo(false);
         const int originalFill = videoSurface ? videoSurface->property("fillMode").toInt() : -1;
-        window->setProperty("cropVideo", true);
+        lifecycle.setCropVideo(true);
         const bool scaleChanged = videoSurface && originalFill != videoSurface->property("fillMode").toInt();
-        window->setProperty("cropVideo", false);
+        lifecycle.setCropVideo(false);
         qInfo() << "Compact layout and aspect crop:" << compactLayout << scaleChanged;
         if (!passed || !cameraControlReady || !compactLayout || !scaleChanged) return 14;
         const auto second = startupFiles.at(1);

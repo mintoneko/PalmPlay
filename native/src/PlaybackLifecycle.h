@@ -14,6 +14,8 @@ class PlaybackLifecycle final : public QObject {
     Q_PROPERTY(bool softwareDecoding READ softwareDecoding WRITE setSoftwareDecoding NOTIFY softwareDecodingChanged)
     Q_PROPERTY(bool softwareDecodingAtLaunch READ softwareDecodingAtLaunch CONSTANT)
     Q_PROPERTY(bool autoAdvance READ autoAdvance WRITE setAutoAdvance NOTIFY autoAdvanceChanged)
+    Q_PROPERTY(bool cropVideo READ cropVideo WRITE setCropVideo NOTIFY cropVideoChanged)
+    Q_PROPERTY(bool keepControlsVisible READ keepControlsVisible WRITE setKeepControlsVisible NOTIFY keepControlsVisibleChanged)
     Q_PROPERTY(bool resumeEnabled READ resumeEnabled WRITE setResumeEnabled NOTIFY resumeEnabledChanged)
 public:
     PlaybackLifecycle(QMediaPlayer &player, ResumeStore &history, QSettings &settings,
@@ -47,6 +49,20 @@ public:
         settings_.setValue("playback/autoAdvance", value);
         emit autoAdvanceChanged();
     }
+    bool cropVideo() const { return settings_.value("appearance/cropVideo", false).toBool(); }
+    void setCropVideo(bool value) {
+        if (cropVideo() == value) return;
+        settings_.setValue("appearance/cropVideo", value);
+        emit cropVideoChanged();
+    }
+    bool keepControlsVisible() const {
+        return settings_.value("appearance/keepControlsVisible", false).toBool();
+    }
+    void setKeepControlsVisible(bool value) {
+        if (keepControlsVisible() == value) return;
+        settings_.setValue("appearance/keepControlsVisible", value);
+        emit keepControlsVisibleChanged();
+    }
     bool resumeEnabled() const { return history_.enabled(); }
     void setResumeEnabled(bool enabled) {
         if (history_.enabled() == enabled) return;
@@ -57,6 +73,8 @@ public:
         history_.save(player_.source(), player_.duration(), player_.position());
     }
 signals:
+    void cropVideoChanged();
+    void keepControlsVisibleChanged();
     void resumeEnabledChanged();
     void autoAdvanceChanged();
     void softwareDecodingChanged();
