@@ -26,6 +26,7 @@ ApplicationWindow {
     property bool uiAwake: true
     property string problem: ""
     property bool repeat: false
+    property bool cropVideo: false
     property real loopA: -1
     property real loopB: -1
     property double sleepDeadline: 0
@@ -215,7 +216,8 @@ ApplicationWindow {
     VideoOutput {
         id: picture
         anchors.fill: parent
-        fillMode: VideoOutput.PreserveAspectFit
+        clip: true
+        fillMode: app.cropVideo ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
         Component.onCompleted: enginePlayer.videoOutput = picture
     }
     DropArea { anchors.fill: parent; onDropped: function(drop) { if (drop.hasUrls && app.acceptFiles(drop.urls)) drop.acceptProposedAction() } }
@@ -337,6 +339,12 @@ ApplicationWindow {
         Menu {
             id: options
             x: Math.max(6, panel.width - implicitWidth); y: -implicitHeight - 4
+            MenuItem {
+                text: "填满画面（裁剪边缘）"
+                checkable: true
+                checked: app.cropVideo
+                onTriggered: app.cropVideo = checked
+            }
             MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
             MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }
