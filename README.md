@@ -6,7 +6,7 @@
 
 | 版本 | 下载 | 如何运行 |
 | --- | --- | --- |
-| **Qt 原生预览（Windows x64）** | [下载已验证的 Qt ZIP](https://github.com/mintoneko/PalmPlay/releases/download/v2.0.0-preview.13/PalmPlay-Qt-Windows-x64.zip) · [Qt 使用指南与源码](https://github.com/mintoneko/PalmPlay/tree/qt-native/native) | 完整解压，打开 `PalmPlay.exe`。底部「手势」开关默认关闭。 |
+| **Qt 原生预览（Windows x64）** | [下载已验证的 Qt ZIP](https://github.com/mintoneko/PalmPlay/releases/download/v2.0.0-preview.15/PalmPlay-Qt-Windows-x64.zip) · [Qt 使用指南与源码](https://github.com/mintoneko/PalmPlay/tree/qt-native/native) | 完整解压，打开 `PalmPlay.exe`。底部「手势」开关默认关闭。 |
 | **Electron 稳定版（Windows x64）** | [下载稳定版安装器](https://github.com/mintoneko/PalmPlay/releases/latest) · [稳定版更新记录](CHANGELOG.md) | 运行发布页里的 `Windows-x64-Setup.exe`。 |
 
 [查看所有发布](https://github.com/mintoneko/PalmPlay/releases) · [反馈问题](https://github.com/mintoneko/PalmPlay/issues)
