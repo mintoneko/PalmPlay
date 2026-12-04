@@ -70,6 +70,18 @@ ApplicationWindow {
         nameFilters: ["视频 (*.mp4 *.mkv *.mov *.webm *.avi *.m4v *.ts)", "所有文件 (*)"]
         onAccepted: app.addFiles(selectedFiles)
     }
+    FileDialog {
+        id: subtitles
+        title: "加载本地字幕"
+        nameFilters: ["字幕 (*.srt *.vtt)"]
+        onAccepted: {
+            if (localCaptions.load(selectedFile)) {
+                enginePlayer.activeSubtitleTrack = -1
+                localCaptions.update(enginePlayer.position)
+                app.problem = ""
+            } else app.problem = "无法读取字幕。请试试 UTF-8 的 SRT 或 VTT。"
+        }
+    }
     Shortcut { sequence: StandardKey.Open; onActivated: pick.open() }
     Shortcut { sequence: "Space"; onActivated: app.toggle() }
     Shortcut { sequence: "Left"; onActivated: app.seek(enginePlayer.position - 10000) }
@@ -123,6 +135,21 @@ ApplicationWindow {
         visible: gestureCamera.active || gestureCamera.status !== "手势关闭"
         Label { id: gestureLabel; anchors.centerIn: parent; text: gestureCamera.status; color: "#d6fff1" }
     }
+    Label {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: panel.top
+        anchors.bottomMargin: 16
+        width: Math.min(implicitWidth + 18, app.width - 28)
+        padding: 6
+        color: "white"
+        font.pixelSize: Math.max(15, Math.min(29, app.width / 41))
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        textFormat: Text.PlainText
+        text: localCaptions.text
+        visible: text.length > 0
+        background: Rectangle { color: "#c8080911"; radius: 7 }
+    }
     Rectangle {
         id: panel
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
@@ -169,7 +196,42 @@ ApplicationWindow {
             MenuItem { text: "1.25 倍速"; onTriggered: enginePlayer.playbackRate = 1.25 }
             MenuItem { text: "1.5 倍速"; onTriggered: enginePlayer.playbackRate = 1.5 }
             MenuItem { text: "2 倍速"; onTriggered: enginePlayer.playbackRate = 2 }
-            MenuItem { text: "关闭内嵌字幕"; onTriggered: enginePlayer.activeSubtitleTrack = -1 }
+            MenuItem { text: "加载本地字幕"; enabled: app.hasMedia; onTriggered: subtitles.open() }
+            MenuItem { text: "关闭字幕"; onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = -1 } }
+            Menu {
+                id: audioMenu
+                title: "音轨"
+                enabled: enginePlayer.audioTracks.length > 0
+                Instantiator {
+                    model: enginePlayer.audioTracks.length
+                    delegate: MenuItem {
+                        required property int index
+                        text: "音轨 " + (index+1)
+                        checkable: true
+                        checked: enginePlayer.activeAudioTrack === index
+                        onTriggered: enginePlayer.activeAudioTrack = index
+                    }
+                    onObjectAdded: (index, item) => audioMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => audioMenu.removeItem(item)
+                }
+            }
+            Menu {
+                id: embeddedMenu
+                title: "内嵌字幕"
+                enabled: enginePlayer.subtitleTracks.length > 0
+                Instantiator {
+                    model: enginePlayer.subtitleTracks.length
+                    delegate: MenuItem {
+                        required property int index
+                        text: "字幕轨 " + (index+1)
+                        checkable: true
+                        checked: enginePlayer.activeSubtitleTrack === index
+                        onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = index }
+                    }
+                    onObjectAdded: (index, item) => embeddedMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => embeddedMenu.removeItem(item)
+                }
+            }
         }
     }
     Rectangle {

@@ -64,6 +64,17 @@ jobs:
           if (-not $p.WaitForExit(45000)) { $p.Kill(); throw "Gesture smoke timed out" }
           Get-Content gesture.txt
           if ($p.ExitCode -ne 0) { throw "Gesture smoke failed with exit code $($p.ExitCode)" }
+      - name: Validate external subtitles
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          $subtitle = (Resolve-Path native/tests/demo.srt).Path
+          $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--subtitle-smoke', ('"' + $subtitle + '"')) -PassThru -RedirectStandardError subtitle.txt
+          if (-not $p.WaitForExit(15000)) { $p.Kill(); throw "Subtitle smoke timed out" }
+          Get-Content subtitle.txt
+          if ($p.ExitCode -ne 0) { throw "Subtitle smoke failed with exit code $($p.ExitCode)" }
       - name: Package validated ZIP
         shell: pwsh
         run: |

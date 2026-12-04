@@ -1,0 +1,24 @@
+#pragma once
+#include <QList>
+#include <QObject>
+#include <QString>
+#include <QUrl>
+
+class CaptionTrack final : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(QString text READ text NOTIFY changed)
+    Q_PROPERTY(QString label READ label NOTIFY changed)
+public:
+    using QObject::QObject;
+    QString text() const { return text_; }
+    QString label() const { return label_; }
+    Q_INVOKABLE bool load(const QUrl &file);
+    Q_INVOKABLE void reset();
+    Q_INVOKABLE void update(qint64 position);
+signals:
+    void changed();
+private:
+    struct Cue { qint64 a,b; QString text; };
+    QList<Cue> cues_;
+    QString text_,label_;
+};

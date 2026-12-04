@@ -1,3 +1,4 @@
+#include "CaptionTrack.h"
 #include "GestureCamera.h"
 #include <QPainter>
 #include <QAudioOutput>
@@ -16,7 +17,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.2");
+    app.setApplicationVersion("2.0.0-preview.3");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -24,6 +25,8 @@ int main(int argc, char **argv) {
     args.addOption(smoke);
     const QCommandLineOption gestureSmoke("gesture-smoke","Validate the offline model on a licensed test fixture.","image");
     args.addOption(gestureSmoke);
+    const QCommandLineOption subtitleSmoke("subtitle-smoke","Validate local SRT handling.","file");
+    args.addOption(subtitleSmoke);
     args.addPositionalArgument("video", "Local video to open");
     args.process(app);
 
@@ -41,15 +44,28 @@ int main(int argc, char **argv) {
         }
         qWarning()<<"Expected open palm not detected";return 11;
     }
+    CaptionTrack captions;
+    if(args.isSet(subtitleSmoke)){
+        if(!captions.load(QUrl::fromLocalFile(QFileInfo(args.value(subtitleSmoke)).absoluteFilePath())))return 12;
+        captions.update(750);
+        const bool inside=captions.text()==QStringLiteral("PalmPlay subtitle check");
+        captions.update(1600);
+        const bool pass=inside&&captions.text().isEmpty();
+        qInfo()<<"Local SRT timed cue passed:"<<pass;
+        return pass?0:13;
+    }
     QMediaPlayer player;
     QAudioOutput audio;
     player.setAudioOutput(&audio);
     audio.setVolume(.72);
     GestureCamera gestures(player,audio);
+    QObject::connect(&player,&QMediaPlayer::positionChanged,&captions,&CaptionTrack::update);
+    QObject::connect(&player,&QMediaPlayer::sourceChanged,&captions,&CaptionTrack::reset);
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("enginePlayer", &player);
     engine.rootContext()->setContextProperty("engineAudio", &audio);
     engine.rootContext()->setContextProperty("gestureCamera", &gestures);
+    engine.rootContext()->setContextProperty("localCaptions", &captions);
     engine.load(QUrl("qrc:/qml/Main.qml"));
     if (engine.rootObjects().isEmpty()) return 2;
 
