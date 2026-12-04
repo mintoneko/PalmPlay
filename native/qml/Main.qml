@@ -303,7 +303,17 @@ ApplicationWindow {
                 ToolButton { text: "+10s"; enabled: enginePlayer.seekable; onClicked: app.seek(enginePlayer.position + 10000) }
                 Item { Layout.fillWidth: true }
                 ToolButton { text: engineAudio.muted ? "静音" : "音量"; onClicked: engineAudio.muted = !engineAudio.muted }
-                Slider { Layout.preferredWidth: 65; from: 0; to: 1; value: engineAudio.volume; onMoved: { engineAudio.volume = value; engineAudio.muted = false }; Accessible.name: "音量" }
+                Slider {
+                    Layout.preferredWidth: 65
+                    from: 0
+                    to: 1
+                    value: engineAudio.volume
+                    Accessible.name: "音量"
+                    onMoved: {
+                        engineAudio.volume = value
+                        engineAudio.muted = false
+                    }
+                }
                 ToolButton { text: "更多"; onClicked: options.open() }
                 ToolButton { text: "全屏"; onClicked: app.full() }
             }
