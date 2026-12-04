@@ -40,10 +40,10 @@ private:
     // Accessed exclusively inside the worker thread, including destruction.
     std::unique_ptr<HandModel> model_;
     QString status_=QStringLiteral("手势关闭");
-    bool active_=false,busy_=false,latched_=false,permissionPending_=false;
+    bool active_=false, busy_=false, permissionPending_=false;
     int holdMs_=550;
-    int generation_=0,axis_=0,missing_=0;
-    qint64 lastFrame_=-1000,lastResult_=-1000,palmStart_=-1,lastToggle_=-2000,pinchStart_=-1,seekAnchor_=0;
-    bool dragging_=false;
-    float x0_=0,y0_=0,x_=0,y_=0,volumeAnchor_=0;
+    int generation_=0;
+    qint64 lastFrame_=-1000, seekAnchor_=0;
+    float volumeAnchor_=0;
+    GestureState motions_;
 };

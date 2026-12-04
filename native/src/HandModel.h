@@ -1,12 +1,11 @@
 #pragma once
+#include "GestureState.h"
 #include <QImage>
 #include <QLibrary>
 #include <QByteArray>
 #include <optional>
 #define MP_EXPORT
 #include "mediapipe/tasks/c/vision/hand_landmarker/hand_landmarker.h"
-
-struct Pose { bool palm; float pinch, x, y; };
 
 class HandModel final {
 public:
