@@ -27,6 +27,7 @@ ApplicationWindow {
     property string problem: ""
     property bool repeat: false
     property bool cropVideo: false
+    property bool keepControlsVisible: false
     property real loopA: -1
     property real loopB: -1
     property double sleepDeadline: 0
@@ -269,7 +270,8 @@ ApplicationWindow {
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         anchors.margins: 12
         height: 82; radius: 13; color: "#e6232635"; border.color: "#46495d"
-        visible: app.uiAwake || !app.playing || controlsHover.hovered
+        visible: app.keepControlsVisible || app.uiAwake || !app.playing
+                 || controlsHover.hovered || options.visible || app.showList
         HoverHandler { id: controlsHover }
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 7; spacing: 0
@@ -344,6 +346,12 @@ ApplicationWindow {
                 checkable: true
                 checked: app.cropVideo
                 onTriggered: app.cropVideo = checked
+            }
+            MenuItem {
+                text: "始终显示控制栏"
+                checkable: true
+                checked: app.keepControlsVisible
+                onTriggered: app.keepControlsVisible = checked
             }
             MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
