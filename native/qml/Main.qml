@@ -145,6 +145,8 @@ ApplicationWindow {
     Shortcut { sequence: "F"; onActivated: app.full() }
     Shortcut { sequence: "Up"; onActivated: app.loudness(0.05) }
     Shortcut { sequence: "Down"; onActivated: app.loudness(-0.05) }
+    Shortcut { sequence: "Ctrl+Left"; enabled: app.current > 0; onActivated: app.playbackAt(app.current - 1) }
+    Shortcut { sequence: "Ctrl+Right"; enabled: app.current + 1 < app.itemCount; onActivated: app.playbackAt(app.current + 1) }
     Shortcut { sequence: "Home"; onActivated: if (app.hasMedia) app.seek(0) }
     Shortcut { sequence: "M"; onActivated: engineAudio.muted = !engineAudio.muted }
     Shortcut { sequence: "Escape"; enabled: app.visibility === Window.FullScreen; onActivated: app.leaveFullscreen() }
@@ -267,6 +269,7 @@ ApplicationWindow {
         Menu {
             id: options
             x: Math.max(6, panel.width - implicitWidth); y: -implicitHeight - 4
+            MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
             MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }
             MenuItem {
