@@ -6,6 +6,22 @@ const F=PalmFeatures;
 const prefs=F.normalize(F.readJSON(localStorage,'palmplay:preferences',null));
 const savePrefs=()=>F.putJSON(localStorage,'palmplay:preferences',prefs);
 const engine=new PalmGestures.GestureEngine(prefs.hold);
+// Wall-clock deadline keeps the timer correct after a suspended window resumes.
+let deadline=0,sleepTimeout;
+function syncSleep(){
+  if(deadline&&Date.now()>=deadline){deadline=0;media.pause();$('sleepMinutes').value='0';announce('已按时暂停');}
+  $('sleepOpen').textContent=deadline?'定时暂停 · 已开启':'定时暂停';
+  $('sleepStatus').textContent=deadline?'将于 '+new Date(deadline).toLocaleTimeString()+' 暂停。':'当前未设置。';
+}
+$('sleepOpen').onclick=()=>{syncSleep();$('sleepDialog').showModal();};
+$('sleepMinutes').onchange=e=>{
+  clearTimeout(sleepTimeout);const delay=F.timerDelay(e.target.value);
+  deadline=delay?Date.now()+delay:0;
+  if(delay)sleepTimeout=setTimeout(syncSleep,delay);
+  syncSleep();
+};
+window.addEventListener('focus',syncSleep);
+
 function syncTheater(){
   document.body.classList.toggle('theater',prefs.theater);
   $('theaterToggle').setAttribute('aria-pressed',String(prefs.theater));

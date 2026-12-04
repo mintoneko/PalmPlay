@@ -111,6 +111,9 @@ function decodeSubtitle(data){
   if(b[0]===0xfe&&b[1]===0xff)return new TextDecoder('utf-16be').decode(b);
   try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch{return new TextDecoder('gb18030').decode(b);}
 }
-const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds,decodeSubtitle};
+function timerDelay(minutes){
+  return [5,15,30,60,90].includes(Number(minutes))?Number(minutes)*60000:0;
+}
+const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds,decodeSubtitle,timerDelay};
 if(typeof module!=='undefined')module.exports=api;else root.PalmFeatures=api;
 })(globalThis);

@@ -74,3 +74,7 @@ test('subtitle decoding works with UTF-8, UTF-16 and older Chinese bytes',()=>{
   assert.equal(F.decodeSubtitle(Buffer.concat([Buffer.from([255,254]),Buffer.from('中文','utf16le')])),'中文');
   assert.equal(F.decodeSubtitle(Buffer.from([0xd6,0xd0,0xce,0xc4])),'中文');
 });
+test('sleep timer recognizes only supported intervals',()=>{
+  assert.equal(F.timerDelay('15'),900000);assert.equal(F.timerDelay(90),5400000);
+  assert.equal(F.timerDelay(0),0);assert.equal(F.timerDelay(-16),0);
+});

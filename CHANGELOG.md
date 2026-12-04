@@ -23,3 +23,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.5
 
 - 修复 UTF‑16 外挂字幕乱码，保留 UTF‑8 与 GB18030 支持
+
+## 1.0.6
+
+- 加入可取消的定时暂停，最小化恢复后按真实截止时间处理
