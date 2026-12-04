@@ -161,7 +161,7 @@ $('repeat').onclick=()=>{
   const modes=['off','all','one'];repeat=modes[(modes.indexOf(repeat)+1)%modes.length];
   $('repeat').textContent='循环：'+{off:'关闭',all:'列表',one:'单个'}[repeat];
 };
-media.addEventListener('ended',()=>{if(ab.b!==null&&ab.b>=duration()-.25){setTime(ab.a);media.play().catch(()=>{});return;}if(current>=0)playItem(F.nextIndex(current,queue.length,1,repeat));});
+media.addEventListener('ended',()=>{if(ab.b!==null&&ab.b>=duration()-.25){setTime(ab.a);media.play().catch(()=>{});return;}if(current>=0&&(prefs.autoAdvance||repeat==='one'))playItem(F.nextIndex(current,queue.length,1,repeat));});
 $('open').onclick=$('choose').onclick=()=>$('file').click();
 $('file').onchange=e=>{if(e.target.files.length)pushFiles(e.target.files);e.target.value='';};
 $('demo').onclick=()=>{const index=queue.push({name:'示例 · 暮色轨道'})-1;playItem(index);};
@@ -187,6 +187,10 @@ function setRate(rate){
 $('speed').onclick=()=>setRate(F.rates[(F.rates.indexOf(prefs.rate)+1)%F.rates.length]);
 $('settingsOpen').onclick=()=>$('settings').showModal();
 $('rateSelect').onchange=e=>setRate(Number(e.target.value));
+$('autoAdvanceSwitch').checked=prefs.autoAdvance;
+$('autoAdvanceSwitch').onchange=e=>{prefs.autoAdvance=e.target.checked;savePrefs();};
+$('startMutedSwitch').checked=prefs.muteOnStart;
+$('startMutedSwitch').onchange=e=>{prefs.muteOnStart=e.target.checked;savePrefs();};
 $('resumeSwitch').checked=prefs.restore;
 $('resumeSwitch').onchange=e=>{prefs.restore=e.target.checked;savePrefs();};
 $('clearHistory').onclick=()=>{history={};playingKey=null;F.putJSON(localStorage,'palmplay:history',{});announce('播放进度已清除');};
@@ -238,7 +242,7 @@ window.addEventListener('dragenter',e=>{if(filesEvent(e)){e.preventDefault();dra
 window.addEventListener('dragover',e=>{if(filesEvent(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
 window.addEventListener('dragleave',e=>{if(filesEvent(e)&&--dragCount<=0){dragCount=0;$('drop').hidden=true;}});
 window.addEventListener('drop',e=>{if(!filesEvent(e))return;e.preventDefault();dragCount=0;$('drop').hidden=true;pushFiles(e.dataTransfer.files);});
-media.volume=prefs.volume;update();
+media.volume=prefs.volume;media.muted=prefs.muteOnStart;update();
 
 const ctx=canvas.getContext('2d');
 const links=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]];

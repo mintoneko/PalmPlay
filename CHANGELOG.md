@@ -27,3 +27,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.6
 
 - 加入可取消的定时暂停，最小化恢复后按真实截止时间处理
+
+## 1.0.7
+
+- 加入自动播放下一项和启动静音两个独立开关

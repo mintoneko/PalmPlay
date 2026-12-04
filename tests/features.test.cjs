@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const F=require('../ui/features.js');
 test('settings normalize malformed and out-of-range values',()=>{
-  assert.deepEqual(F.normalize(null),{volume:.8,rate:1,restore:true,hold:510,mirror:true,autoStop:true,theater:false});
+  assert.deepEqual(F.normalize(null),{volume:.8,rate:1,restore:true,hold:510,mirror:true,autoStop:true,theater:false,autoAdvance:true,muteOnStart:false});
   assert.equal(F.normalize({volume:2,rate:99}).volume,1);
   assert.equal(F.normalize({volume:NaN,rate:99}).rate,1);
   assert.equal(F.normalize({rate:1.75}).rate,1.75);
@@ -77,4 +77,9 @@ test('subtitle decoding works with UTF-8, UTF-16 and older Chinese bytes',()=>{
 test('sleep timer recognizes only supported intervals',()=>{
   assert.equal(F.timerDelay('15'),900000);assert.equal(F.timerDelay(90),5400000);
   assert.equal(F.timerDelay(0),0);assert.equal(F.timerDelay(-16),0);
+});
+
+test('startup mute and playlist auto advance are independently configurable',()=>{
+  const changed=F.normalize({autoAdvance:false,muteOnStart:true});
+  assert.equal(changed.autoAdvance,false);assert.equal(changed.muteOnStart,true);
 });
