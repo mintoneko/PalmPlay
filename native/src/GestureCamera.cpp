@@ -89,7 +89,7 @@ void GestureCamera::start(){
 void GestureCamera::stop(){
     permissionPending_=false;
     if(!active_){message(QStringLiteral("手势关闭"));return;}
-    active_=false; ++generation_; busy_=false;
+    active_=false; ++generation_;
     if(camera_)camera_->stop();
     session_.setCamera(nullptr);camera_.reset();
     motions_.reset();
@@ -110,8 +110,8 @@ void GestureCamera::consume(const QVideoFrame &frame){
         const bool ready=model_->ready();
         auto pose=ready?model_->detect(image,now):std::optional<Pose>{};
         QMetaObject::invokeMethod(this,[this,ready,pose,now,generation]{
-            if(generation!=generation_||!active_)return;
             busy_=false;
+            if(generation!=generation_||!active_)return;
             if(!ready){stop();message(QStringLiteral("本地手势模型不可用"));return;}
             apply(pose,now);
         },Qt::QueuedConnection);
