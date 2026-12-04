@@ -16,6 +16,8 @@ ApplicationWindow {
     Material.theme: Material.Dark
     Material.accent: "#bdaeff"
     property var queue: []
+    readonly property int itemCount: queue.length
+    Component.onCompleted: if (startupFiles.length) app.addFiles(startupFiles)
     property int current: -1
     property bool showList: false
     property bool uiAwake: true

@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <QVideoFrame>
 #include <QVideoSink>
+#include <QVariantList>
 
 int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
@@ -29,7 +30,9 @@ int main(int argc, char **argv) {
     args.addOption(gestureSmoke);
     const QCommandLineOption subtitleSmoke("subtitle-smoke","Validate local SRT handling.","file");
     args.addOption(subtitleSmoke);
-    args.addPositionalArgument("video", "Local video to open");
+    const QCommandLineOption launchSmoke("launch-smoke", "Check that shell file arguments enter the playlist.");
+    args.addOption(launchSmoke);
+    args.addPositionalArgument("video", "Local videos to open", "[video...]");
     args.process(app);
 
     if (args.isSet(gestureSmoke)) {
@@ -72,9 +75,24 @@ int main(int argc, char **argv) {
     engine.rootContext()->setContextProperty("engineAudio", &audio);
     engine.rootContext()->setContextProperty("gestureCamera", &gestures);
     engine.rootContext()->setContextProperty("localCaptions", &captions);
+    QVariantList startupFiles;
+    for (const QString &name : args.positionalArguments()) {
+        const QFileInfo f(name);
+        if (f.isFile()) startupFiles.append(QUrl::fromLocalFile(f.absoluteFilePath()));
+    }
+    engine.rootContext()->setContextProperty("startupFiles", startupFiles);
     engine.load(QUrl("qrc:/qml/Main.qml"));
     if (engine.rootObjects().isEmpty()) return 2;
 
+    if (args.isSet(launchSmoke)) {
+        const auto *window = engine.rootObjects().first();
+        const auto count = window->property("itemCount").toInt();
+        const auto current = window->property("current").toInt();
+        const bool passed = startupFiles.size() == 2 && count == 2 && current == 0
+                            && player.source() == startupFiles.first().toUrl();
+        qInfo() << "Shell open adds both files to playlist:" << passed;
+        return passed ? 0 : 14;
+    }
     bool checked = false;
     if (args.isSet(smoke)) {
         auto *sink = player.videoSink();
@@ -106,9 +124,6 @@ int main(int argc, char **argv) {
         player.setSource(QUrl::fromLocalFile(QFileInfo(args.value(smoke)).absoluteFilePath()));
         player.play();
         QTimer::singleShot(25000, &app, [&] { qWarning() << "Qt playback test timed out"; app.exit(7); });
-    } else if (!args.positionalArguments().isEmpty()) {
-        player.setSource(QUrl::fromLocalFile(QFileInfo(args.positionalArguments().first()).absoluteFilePath()));
-        player.play();
     }
     return app.exec();
 }
