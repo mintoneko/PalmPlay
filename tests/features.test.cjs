@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const F=require('../ui/features.js');
 test('settings normalize malformed and out-of-range values',()=>{
-  assert.deepEqual(F.normalize(null),{volume:.8,rate:1,restore:true,hold:510,mirror:true,autoStop:true});
+  assert.deepEqual(F.normalize(null),{volume:.8,rate:1,restore:true,hold:510,mirror:true,autoStop:true,theater:false});
   assert.equal(F.normalize({volume:2,rate:99}).volume,1);
   assert.equal(F.normalize({volume:NaN,rate:99}).rate,1);
   assert.equal(F.normalize({rate:1.75}).rate,1.75);
@@ -63,4 +63,9 @@ test('jump accepts second and colon formats without accepting malformed times',(
   assert.equal(F.jumpSeconds('65.5'),65.5);assert.equal(F.jumpSeconds('1:23'),83);
   assert.equal(F.jumpSeconds('1:02:03'),3723);assert.equal(F.jumpSeconds('1:61'),null);
   assert.equal(F.jumpSeconds('1.5:10'),null);assert.equal(F.jumpSeconds(''),null);
+});
+
+test('theater mode is disabled by default and requires a real boolean',()=>{
+  assert.equal(F.normalize({theater:'false'}).theater,false);
+  assert.equal(F.normalize({theater:true}).theater,true);
 });

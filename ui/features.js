@@ -10,7 +10,7 @@ function normalize(v={}){
     rate:rates.includes(v.rate)?v.rate:1,
     restore:typeof v.restore==='boolean'?v.restore:true,
     hold:[350,510,750].includes(v.hold)?v.hold:510,
-    mirror:v.mirror!==false,autoStop:v.autoStop!==false
+    mirror:v.mirror!==false,autoStop:v.autoStop!==false,theater:v.theater===true
   };
 }
 function readJSON(storage,key,fallback){

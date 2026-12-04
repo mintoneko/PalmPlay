@@ -18,3 +18,4 @@ dialog input[type=number]{width:80px;padding:5px;background:#151625;border:1px s
 .preview.unmirrored video,.preview.unmirrored canvas{transform:none}.palm-progress{position:absolute;bottom:8px;left:8px;width:calc(100% - 16px);height:5px;accent-color:var(--green)}
 .stage[data-fit=cover]>video{object-fit:cover}.stage[data-fit=scale-down]>video{object-fit:scale-down}
 .queue-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.queue-row-actions{display:flex;gap:4px}.queue-row-actions button{min-width:25px;text-align:center;padding:4px}
+.theater .workspace{grid-template-columns:minmax(0,1fr)}.theater .panel{display:none}.theater .stage{min-height:min(60vh,640px)}.theater .player{min-height:0}

@@ -15,3 +15,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.3
 
 - 加入按时间精确跳转和 Ctrl+G 快捷键
+
+## 1.0.4
+
+- 加入可记忆的影院模式，隐藏侧栏扩大画面且保留手势快捷键

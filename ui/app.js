@@ -6,6 +6,13 @@ const F=PalmFeatures;
 const prefs=F.normalize(F.readJSON(localStorage,'palmplay:preferences',null));
 const savePrefs=()=>F.putJSON(localStorage,'palmplay:preferences',prefs);
 const engine=new PalmGestures.GestureEngine(prefs.hold);
+function syncTheater(){
+  document.body.classList.toggle('theater',prefs.theater);
+  $('theaterToggle').setAttribute('aria-pressed',String(prefs.theater));
+  $('theaterToggle').textContent=prefs.theater?'显示手势面板':'影院模式';
+}
+$('theaterToggle').onclick=()=>{prefs.theater=!prefs.theater;syncTheater();savePrefs();};
+syncTheater();
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const setIcon=(button,name)=>button.querySelector('use').setAttribute('href','#i-'+name);
 let objectUrl=null, sourceActive=false, timer=0, dragging=false;
