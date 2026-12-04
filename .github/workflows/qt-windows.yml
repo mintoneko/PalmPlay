@@ -206,6 +206,9 @@ jobs:
         run: |
           Compress-Archive -Path dist/PalmPlay -DestinationPath PalmPlay-Qt-Windows-x64.zip
           (Get-FileHash PalmPlay-Qt-Windows-x64.zip -Algorithm SHA256).Hash + '  PalmPlay-Qt-Windows-x64.zip' | Set-Content PalmPlay-Qt-Windows-x64.sha256
+      - name: Extract release ZIP and open it normally
+        shell: pwsh
+        run: ./native/tools/check-portable.ps1 -Zip PalmPlay-Qt-Windows-x64.zip -Fixture ui/demo.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: PalmPlay-Qt-Windows-x64
