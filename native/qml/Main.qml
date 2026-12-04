@@ -177,9 +177,9 @@ ApplicationWindow {
     Timer { id: fade; interval: 2600; onTriggered: app.uiAwake = false }
     FileDialog {
         id: pick
-        title: "打开本地视频"
+        title: "打开本地媒体"
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["视频 (*.mp4 *.mkv *.mov *.webm *.avi *.m4v *.ts)", "所有文件 (*)"]
+        nameFilters: ["媒体 (*.mp4 *.mkv *.mov *.webm *.avi *.m4v *.ts *.mp3 *.m4a *.flac *.wav *.ogg *.opus *.aac)", "所有文件 (*)"]
         onAccepted: app.addFiles(selectedFiles)
     }
     FileDialog {
@@ -245,6 +245,25 @@ ApplicationWindow {
                      ? Qt.BlankCursor : Qt.ArrowCursor
     }
 
+    Column {
+        anchors.centerIn: parent
+        spacing: 9
+        visible: app.hasMedia && enginePlayer.hasAudio && !enginePlayer.hasVideo
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: app.playing ? "正在播放音频" : "音频"
+            color: "#bdaeff"
+        }
+        Label {
+            width: Math.min(app.width - 64, 540)
+            text: app.fileLabel(enginePlayer.source)
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideMiddle
+            font.pixelSize: 23
+            color: "#f3f0ff"
+        }
+    }
     Column {
         anchors.centerIn: parent; spacing: 15
         visible: !app.hasMedia
