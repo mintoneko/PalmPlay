@@ -1,51 +1,488 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11131b"><title>PalmPlay · 手势视频播放器</title><link rel="stylesheet" href="./style.css"></head>
-<body>
-<svg width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke-linejoin="round"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3.5"/></symbol>
-<symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/></symbol>
-<symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></symbol>
-<symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
-<symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0c2 2 2 4 0 6m3-9c4 4 4 8 0 12"/></symbol>
-<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6"/></symbol>
-<symbol id="i-rewind" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 10V5m0 5h5"/><text x="12.6" y="15.1" text-anchor="middle" stroke="none" fill="currentColor" font-size="7" font-weight="700">10</text></symbol>
-<symbol id="i-forward" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-7V5m0 5h-5"/><text x="11.4" y="15.1" text-anchor="middle" stroke="none" fill="currentColor" font-size="7" font-weight="700">10</text></symbol>
-<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0v5V4a1.5 1.5 0 0 1 3 0v6.5V6a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1c-2.7 0-4.3-1.3-5.7-3L4 15a1.5 1.5 0 0 1 2.2-2Z"/></symbol>
-<symbol id="i-seek" viewBox="0 0 24 24"><path d="M4 12h16m-12-4-4 4 4 4m8-8 4 4-4 4"/></symbol>
-<symbol id="i-level" viewBox="0 0 24 24"><path d="M12 4v16M8 8l4-4 4 4m-8 8 4 4 4-4"/></symbol>
-<symbol id="i-key" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01m5 0h.01m5 0h.01M8 14h8"/></symbol>
-</defs></svg>
-<div class="shell">
-<div class="desktop-frame" aria-hidden="true"><span>PalmPlay</span></div>
-<header class="mast"><div class="brand"><span class="logo"><svg><use href="#i-play"/></svg></span><div><strong>PalmPlay</strong><span>手势视频播放器</span></div></div><span class="local"><i></i> 本地处理</span></header>
-<main class="workspace">
-<section class="player" id="player" aria-label="视频播放器">
-<header class="titlebar"><span class="window-label" id="dimensions">本地播放</span><span id="filename" class="filename">未打开视频</span><button id="open" class="icon" aria-label="打开视频" title="打开视频"><svg><use href="#i-open"/></svg></button></header>
-<div class="stage" id="stage">
-<video id="video" preload="metadata" playsinline></video>
-<div class="empty" id="empty"><div class="scene" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-icon"><svg><use href="#i-play"/></svg></div><p class="kicker">PALMPLAY  /  LOCAL PLAYER</p><h1>播放，举手就好。</h1><p class="intro">拖入视频，或从设备中选择文件。</p><div class="actions"><button class="primary" id="choose"><svg><use href="#i-open"/></svg>打开视频</button><button class="secondary" id="demo">试播示例 <span>↗</span></button></div></div>
-<div id="caption" class="caption" hidden></div><div class="osd" id="osd" role="status" aria-live="polite" hidden></div><div class="drop" id="drop" hidden>松开即可播放</div>
-</div>
-<footer class="transport">
-<div class="timeline"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" max="1" value="0" step="0.01" aria-label="播放进度" disabled><span id="duration">0:00</span></div>
-<div class="control-row"><div class="volume-group"><button id="mute" class="icon" title="静音（M）" aria-label="静音"><svg><use href="#i-volume"/></svg></button><input id="vol" type="range" value="80" min="0" max="100" aria-label="音量"></div><div class="play-group"><button class="icon" id="back" aria-label="后退十秒" title="后退 10 秒"><svg><use href="#i-rewind"/></svg></button><button class="icon main-play" id="play" aria-label="播放" title="播放或暂停（空格）"><svg><use href="#i-play"/></svg></button><button class="icon" id="forward" aria-label="前进十秒" title="前进 10 秒"><svg><use href="#i-forward"/></svg></button></div><div class="end-group"><button class="speed" id="speed" title="切换播放速度" aria-label="播放速度 1 倍">1×</button><button class="icon" id="full" title="全屏（F）" aria-label="全屏"><svg><use href="#i-full"/></svg></button></div></div>
-<div class="tools"><button id="bookmarkOpen" type="button">时间书签</button><button id="sleepOpen" type="button">定时暂停</button><button id="theaterToggle" type="button" aria-pressed="false">影院模式</button><button id="jumpOpen" type="button">跳转到</button><button id="fitMode" type="button">画面：适应</button><button id="loopSet" type="button" aria-pressed="false">设 A 点</button><button id="loopClear" type="button" hidden>取消 A/B</button><button id="subtitleOpen" type="button">字幕</button><button id="queueOpen" type="button">播放列表</button><button id="helpOpen" type="button">快捷键</button><button id="settingsOpen" type="button">播放设置</button></div></footer>
-<input type="file" id="file" multiple accept="video/*,.mkv,.avi,.mov,.m4v,.webm,.mp4" hidden></section>
-<aside class="panel" id="gesturePanel">
-<header class="panel-head"><div><p class="kicker">GESTURE CONTROL</p><h2>手势控制</h2></div><span class="pill" id="indicator"><i></i><span>未开启</span></span></header>
-<div class="preview" id="preview"><video id="camera" autoplay playsinline muted aria-label="摄像头预览"></video><canvas id="overlay" aria-hidden="true"></canvas><div class="camera-placeholder"><svg><use href="#i-camera"/></svg><span>摄像头预览</span></div><span class="cam-tag">CAM 01</span><progress id="palmProgress" class="palm-progress" value="0" max="1" aria-label="手掌保持进度" hidden></progress></div>
-<button class="camera-button" id="cameraToggle" aria-pressed="false"><svg><use href="#i-camera"/></svg><span>开启摄像头</span></button>
-<p class="hint" id="cameraStatus" role="status">开启后，把一只手放在画面中央。</p>
-<div class="guide"><h3>手势指南</h3>
-<div class="gesture"><b><svg><use href="#i-hand"/></svg></b><div><strong>张开手掌</strong><span>停留片刻，播放 / 暂停</span></div></div>
-<div class="gesture"><b><svg><use href="#i-seek"/></svg></b><div><strong>捏合后左右移动</strong><span>拇指和食指捏住，拖动进度</span></div></div>
-<div class="gesture"><b><svg><use href="#i-level"/></svg></b><div><strong>捏合后上下移动</strong><span>向上调高音量，向下调低</span></div></div>
-</div>
-</aside>
-</main><footer class="foot"><span>摄像头画面和视频不上传</span><span class="key-hint"><svg><use href="#i-key"/></svg> 空格 播放 / 暂停 <b>·</b> ← → 跳转 <b>·</b> F 全屏</span></footer>
-</div>
-<dialog id="queueDialog"><div class="dialog-title"><h2>播放列表</h2><form method="dialog"><button aria-label="关闭列表">×</button></form></div><div class="queue-actions"><button id="queueAdd">添加视频</button><button id="queuePrevious">上一项</button><button id="queueNext">下一项</button><button id="repeat">循环：关闭</button><button id="queueClear">清空</button></div><ol id="queueList" class="queue-list"></ol></dialog><dialog id="subtitleDialog"><div class="dialog-title"><h2>外挂字幕</h2><form method="dialog"><button aria-label="关闭字幕设置">×</button></form></div><div class="queue-actions"><button id="subtitleAdd">导入 SRT / VTT</button><button id="subtitleRemove">移除字幕</button></div><input type="file" id="subtitleFile" accept=".srt,.vtt,text/vtt" hidden><p id="subtitleName" class="hint">尚未添加字幕</p><label><span>字幕延后（秒）</span><input id="subtitleDelay" type="number" min="-60" max="60" step=".1" value="0"></label></dialog><dialog id="helpDialog"><div class="dialog-title"><h2>快捷键</h2><form method="dialog"><button aria-label="关闭快捷键">×</button></form></div><dl class="shortcuts"><dt>打开文件</dt><dd><kbd>Ctrl+O</kbd></dd><dt>播放 / 暂停</dt><dd><kbd>空格</kbd></dd><dt>跳转 10 秒 / 调音量</dt><dd><kbd>← →</kbd> <kbd>↑ ↓</kbd></dd><dt>切换上一个 / 下一个</dt><dd><kbd>Shift+← / →</kbd></dd><dt>全屏 / 静音</dt><dd><kbd>F</kbd> <kbd>M</kbd></dd><dt>播放列表 / 摄像头</dt><dd><kbd>P</kbd> <kbd>G</kbd></dd><dt>标记 A/B 区间</dt><dd><kbd>L</kbd></dd></dl></dialog><dialog id="jumpDialog"><div class="dialog-title"><h2>跳转到时间</h2><form method="dialog"><button aria-label="关闭跳转">×</button></form></div><form id="jumpForm"><label><span>格式：秒 或 时:分:秒</span><input type="text" id="jumpInput" autocomplete="off" placeholder="1:23" autofocus></label><p class="hint" id="jumpError" role="status"></p><button type="submit">跳转</button></form></dialog><dialog id="sleepDialog"><div class="dialog-title"><h2>定时暂停</h2><form method="dialog"><button aria-label="关闭定时暂停">×</button></form></div><label><span>多久后暂停</span><select id="sleepMinutes"><option value="0">关</option><option value="5">5 分钟</option><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90">90 分钟</option></select></label><p id="sleepStatus" class="hint" role="status">当前未设置。</p></dialog><dialog id="bookmarkDialog"><div class="dialog-title"><h2>时间书签</h2><form method="dialog"><button aria-label="关闭书签">×</button></form></div><button id="bookmarkAdd">标记当前位置</button><p class="hint">书签仅在当前播放列表会话内保留。</p><ol class="queue-list" id="bookmarkList"></ol></dialog><dialog id="settings"><div class="dialog-title"><h2>播放设置</h2><form method="dialog"><button aria-label="关闭设置">×</button></form></div><label><span>默认倍速</span><select id="rateSelect"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label><label><span>播放结束后自动接下一项</span><input id="autoAdvanceSwitch" type="checkbox" checked></label><label><span>下次启动时静音</span><input id="startMutedSwitch" type="checkbox"></label><label><span>记住上次播放位置</span><input id="resumeSwitch" type="checkbox" checked></label><button id="clearHistory">清除播放进度</button><label><span>张开手掌的保持时间</span><select id="holdSelect"><option value="350">快 · 0.35 秒</option><option value="510">标准 · 0.51 秒</option><option value="750">稳 · 0.75 秒</option></select></label><label><span>镜像摄像头预览</span><input id="mirrorSwitch" type="checkbox" checked></label><label><span>窗口最小化时关闭摄像头</span><input id="autostopSwitch" type="checkbox" checked></label><p class="hint">支持常见 MP4（H.264/AAC）和 WebM（VP8/VP9）；MKV、MOV 取决于容器和编码。</p><p class="hint">音量、倍速和播放进度仅保存在这台电脑。</p></dialog>
-<script src="./features.js"></script><script src="./gestures.js"></script><script src="./app.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#11131b" />
+    <title>PalmPlay · 手势视频播放器</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      class="symbols"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path
+            d="m9 5 11 7-11 7Z"
+            fill="currentColor"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24">
+          <path d="M9 5v14m6-14v14" stroke-width="3.5" />
+        </symbol>
+        <symbol id="i-open" viewBox="0 0 24 24">
+          <path
+            d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
+          />
+          <path d="M3 10h18" />
+        </symbol>
+        <symbol id="i-camera" viewBox="0 0 24 24">
+          <rect x="3" y="6" width="12" height="12" rx="2" />
+          <path d="m15 10 6-3v10l-6-3" />
+        </symbol>
+        <symbol id="i-full" viewBox="0 0 24 24">
+          <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+        </symbol>
+        <symbol id="i-volume" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Zm13 0c2 2 2 4 0 6m3-9c4 4 4 8 0 12" />
+        </symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="i-rewind" viewBox="0 0 24 24">
+          <path d="M4 10a8 8 0 1 1 1 7M4 10V5m0 5h5" />
+          <text
+            x="12.6"
+            y="15.1"
+            text-anchor="middle"
+            stroke="none"
+            fill="currentColor"
+            font-size="7"
+            font-weight="700"
+          >
+            10
+          </text>
+        </symbol>
+        <symbol id="i-forward" viewBox="0 0 24 24">
+          <path d="M20 10a8 8 0 1 0-1 7m1-7V5m0 5h-5" />
+          <text
+            x="11.4"
+            y="15.1"
+            text-anchor="middle"
+            stroke="none"
+            fill="currentColor"
+            font-size="7"
+            font-weight="700"
+          >
+            10
+          </text>
+        </symbol>
+        <symbol id="i-hand" viewBox="0 0 24 24">
+          <path
+            d="M8 13V5.5a1.5 1.5 0 0 1 3 0v5V4a1.5 1.5 0 0 1 3 0v6.5V6a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1c-2.7 0-4.3-1.3-5.7-3L4 15a1.5 1.5 0 0 1 2.2-2Z"
+          />
+        </symbol>
+        <symbol id="i-seek" viewBox="0 0 24 24">
+          <path d="M4 12h16m-12-4-4 4 4 4m8-8 4 4-4 4" />
+        </symbol>
+        <symbol id="i-level" viewBox="0 0 24 24">
+          <path d="M12 4v16M8 8l4-4 4 4m-8 8 4 4 4-4" />
+        </symbol>
+        <symbol id="i-key" viewBox="0 0 24 24">
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <path d="M7 10h.01m5 0h.01m5 0h.01M8 14h8" />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="shell">
+      <div class="desktop-frame" aria-hidden="true"><span>PalmPlay</span></div>
+      <header class="mast">
+        <div class="brand">
+          <span class="logo"
+            ><svg><use href="#i-play" /></svg
+          ></span>
+          <div><strong>PalmPlay</strong><span>手势视频播放器</span></div>
+        </div>
+        <span class="local" id="localBadge"><i></i><span>本地处理</span></span>
+      </header>
+      <main class="workspace">
+        <section class="player" id="player" aria-label="视频播放器">
+          <header class="titlebar">
+            <span class="window-label" id="dimensions">本地播放</span
+            ><span id="filename" class="filename">未打开视频</span
+            ><button
+              id="open"
+              class="icon"
+              aria-label="打开视频"
+              title="打开视频"
+            >
+              <svg><use href="#i-open" /></svg>
+            </button>
+          </header>
+          <div class="stage" id="stage">
+            <video id="video" preload="metadata" playsinline></video>
+            <div class="empty" id="empty">
+              <div class="scene" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="hero-icon">
+                <svg><use href="#i-play" /></svg>
+              </div>
+              <p class="kicker">PALMPLAY / LOCAL PLAYER</p>
+              <h1>播放，举手就好。</h1>
+              <p class="intro">拖入视频，或从设备中选择文件。</p>
+              <div class="actions">
+                <button class="primary" id="choose">
+                  <svg><use href="#i-open" /></svg>打开视频</button
+                ><button class="secondary" id="demo">
+                  试播示例 <span>↗</span>
+                </button>
+              </div>
+            </div>
+            <div id="caption" class="caption" hidden></div>
+            <div
+              class="osd"
+              id="osd"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></div>
+            <div class="drop" id="drop" hidden>松开即可播放</div>
+          </div>
+          <footer class="transport">
+            <div class="timeline">
+              <span id="elapsed">0:00</span
+              ><input
+                type="range"
+                id="seek"
+                min="0"
+                max="1"
+                value="0"
+                step="0.01"
+                aria-label="播放进度"
+                disabled
+              /><span id="duration">0:00</span>
+            </div>
+            <div class="control-row">
+              <div class="volume-group">
+                <button
+                  id="mute"
+                  class="icon"
+                  title="静音（M）"
+                  aria-label="静音"
+                >
+                  <svg><use href="#i-volume" /></svg></button
+                ><input
+                  id="vol"
+                  type="range"
+                  value="80"
+                  min="0"
+                  max="100"
+                  aria-label="音量"
+                />
+              </div>
+              <div class="play-group">
+                <button
+                  class="icon"
+                  id="back"
+                  aria-label="后退十秒"
+                  title="后退 10 秒"
+                >
+                  <svg><use href="#i-rewind" /></svg></button
+                ><button
+                  class="icon main-play"
+                  id="play"
+                  aria-label="播放"
+                  title="播放或暂停（空格）"
+                >
+                  <svg><use href="#i-play" /></svg></button
+                ><button
+                  class="icon"
+                  id="forward"
+                  aria-label="前进十秒"
+                  title="前进 10 秒"
+                >
+                  <svg><use href="#i-forward" /></svg>
+                </button>
+              </div>
+              <div class="end-group">
+                <button
+                  class="speed"
+                  id="speed"
+                  title="切换播放速度"
+                  aria-label="播放速度 1 倍"
+                >
+                  1×</button
+                ><button
+                  class="icon"
+                  id="full"
+                  title="全屏（F）"
+                  aria-label="全屏"
+                >
+                  <svg><use href="#i-full" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="tools">
+              <button id="bookmarkOpen" type="button">时间书签</button
+              ><button id="sleepOpen" type="button">定时暂停</button
+              ><button id="theaterToggle" type="button" aria-pressed="false">
+                影院模式</button
+              ><button id="jumpOpen" type="button">跳转到</button
+              ><button id="fitMode" type="button">画面：适应</button
+              ><button id="loopSet" type="button" aria-pressed="false">
+                设 A 点</button
+              ><button id="loopClear" type="button" hidden>取消 A/B</button
+              ><button id="subtitleOpen" type="button">字幕</button
+              ><button id="queueOpen" type="button">播放列表</button
+              ><button id="helpOpen" type="button">快捷键</button
+              ><button id="settingsOpen" type="button">播放设置</button>
+            </div>
+          </footer>
+          <input
+            type="file"
+            id="file"
+            multiple
+            accept="video/*,.mkv,.avi,.mov,.m4v,.webm,.mp4"
+            hidden
+          />
+        </section>
+        <aside class="panel" id="gesturePanel">
+          <header class="panel-head">
+            <div>
+              <p class="kicker">GESTURE CONTROL</p>
+              <h2>手势控制</h2>
+            </div>
+            <span class="pill" id="indicator"><i></i><span>未开启</span></span>
+          </header>
+          <div class="preview" id="preview">
+            <video
+              id="camera"
+              autoplay
+              playsinline
+              muted
+              aria-label="摄像头预览"
+            ></video
+            ><canvas id="overlay" aria-hidden="true"></canvas>
+            <div class="camera-placeholder">
+              <svg><use href="#i-camera" /></svg><span>摄像头预览</span>
+            </div>
+            <span class="cam-tag">CAM 01</span
+            ><progress
+              id="palmProgress"
+              class="palm-progress"
+              value="0"
+              max="1"
+              aria-label="手掌保持进度"
+              hidden
+            ></progress>
+          </div>
+          <button class="camera-button" id="cameraToggle" aria-pressed="false">
+            <svg><use href="#i-camera" /></svg><span>开启摄像头</span>
+          </button>
+          <p class="hint" id="cameraStatus" role="status">
+            开启后，把一只手放在画面中央。
+          </p>
+          <div class="guide">
+            <h3>手势指南</h3>
+            <div class="gesture">
+              <b
+                ><svg><use href="#i-hand" /></svg
+              ></b>
+              <div>
+                <strong>张开手掌</strong><span>停留片刻，播放 / 暂停</span>
+              </div>
+            </div>
+            <div class="gesture">
+              <b
+                ><svg><use href="#i-seek" /></svg
+              ></b>
+              <div>
+                <strong>捏合后左右移动</strong
+                ><span>拇指和食指捏住，拖动进度</span>
+              </div>
+            </div>
+            <div class="gesture">
+              <b
+                ><svg><use href="#i-level" /></svg
+              ></b>
+              <div>
+                <strong>捏合后上下移动</strong
+                ><span>向上调高音量，向下调低</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+      <footer class="foot">
+        <span>摄像头画面和视频不上传</span
+        ><span class="key-hint"
+          ><svg><use href="#i-key" /></svg> 空格 播放 / 暂停 <b>·</b> ← → 跳转
+          <b>·</b> F 全屏</span
+        >
+      </footer>
+    </div>
+    <dialog id="queueDialog">
+      <div class="dialog-title">
+        <h2>播放列表</h2>
+        <form method="dialog"><button aria-label="关闭列表">×</button></form>
+      </div>
+      <div class="queue-actions">
+        <button id="queueAdd">添加视频</button
+        ><button id="queuePrevious">上一项</button
+        ><button id="queueNext">下一项</button
+        ><button id="repeat">循环：关闭</button
+        ><button id="queueClear">清空</button>
+      </div>
+      <ol id="queueList" class="queue-list"></ol>
+    </dialog>
+    <dialog id="subtitleDialog">
+      <div class="dialog-title">
+        <h2>外挂字幕</h2>
+        <form method="dialog">
+          <button aria-label="关闭字幕设置">×</button>
+        </form>
+      </div>
+      <div class="queue-actions">
+        <button id="subtitleAdd">导入 SRT / VTT</button
+        ><button id="subtitleRemove">移除字幕</button>
+      </div>
+      <input type="file" id="subtitleFile" accept=".srt,.vtt,text/vtt" hidden />
+      <p id="subtitleName" class="hint">尚未添加字幕</p>
+      <label
+        ><span>字幕延后（秒）</span
+        ><input
+          id="subtitleDelay"
+          type="number"
+          min="-60"
+          max="60"
+          step=".1"
+          value="0"
+      /></label>
+    </dialog>
+    <dialog id="helpDialog">
+      <div class="dialog-title">
+        <h2>快捷键</h2>
+        <form method="dialog"><button aria-label="关闭快捷键">×</button></form>
+      </div>
+      <dl class="shortcuts">
+        <dt>打开文件</dt>
+        <dd><kbd>Ctrl+O</kbd></dd>
+        <dt>播放 / 暂停</dt>
+        <dd><kbd>空格</kbd></dd>
+        <dt>跳转 10 秒 / 调音量</dt>
+        <dd><kbd>← →</kbd> <kbd>↑ ↓</kbd></dd>
+        <dt>切换上一个 / 下一个</dt>
+        <dd><kbd>Shift+← / →</kbd></dd>
+        <dt>全屏 / 静音</dt>
+        <dd><kbd>F</kbd> <kbd>M</kbd></dd>
+        <dt>播放列表 / 摄像头</dt>
+        <dd><kbd>P</kbd> <kbd>G</kbd></dd>
+        <dt>跳转到指定时间</dt>
+        <dd><kbd>Ctrl+G</kbd></dd>
+        <dt>标记 A/B 区间</dt>
+        <dd><kbd>L</kbd></dd>
+      </dl>
+    </dialog>
+    <dialog id="jumpDialog">
+      <div class="dialog-title">
+        <h2>跳转到时间</h2>
+        <form method="dialog"><button aria-label="关闭跳转">×</button></form>
+      </div>
+      <form id="jumpForm">
+        <label
+          ><span>格式：秒 或 时:分:秒</span
+          ><input
+            type="text"
+            id="jumpInput"
+            autocomplete="off"
+            placeholder="1:23"
+            autofocus
+        /></label>
+        <p class="hint" id="jumpError" role="status"></p>
+        <button type="submit">跳转</button>
+      </form>
+    </dialog>
+    <dialog id="sleepDialog">
+      <div class="dialog-title">
+        <h2>定时暂停</h2>
+        <form method="dialog">
+          <button aria-label="关闭定时暂停">×</button>
+        </form>
+      </div>
+      <label
+        ><span>多久后暂停</span
+        ><select id="sleepMinutes">
+          <option value="0">关</option>
+          <option value="5">5 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="30">30 分钟</option>
+          <option value="60">60 分钟</option>
+          <option value="90">90 分钟</option>
+        </select></label
+      >
+      <p id="sleepStatus" class="hint" role="status">当前未设置。</p>
+    </dialog>
+    <dialog id="bookmarkDialog">
+      <div class="dialog-title">
+        <h2>时间书签</h2>
+        <form method="dialog"><button aria-label="关闭书签">×</button></form>
+      </div>
+      <button id="bookmarkAdd">标记当前位置</button>
+      <p class="hint">书签仅在当前播放列表会话内保留。</p>
+      <ol class="queue-list" id="bookmarkList"></ol>
+    </dialog>
+    <dialog id="settings">
+      <div class="dialog-title">
+        <h2>播放设置</h2>
+        <form method="dialog"><button aria-label="关闭设置">×</button></form>
+      </div>
+      <div class="setting-grid">
+        <section>
+          <h3>播放</h3>
+          <label
+            ><span>默认倍速</span
+            ><select id="rateSelect">
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1">1×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="1.75">1.75×</option>
+              <option value="2">2×</option>
+            </select></label
+          ><label
+            ><span>播放结束后自动接下一项</span
+            ><input id="autoAdvanceSwitch" type="checkbox" checked /></label
+          ><label
+            ><span>下次启动时静音</span
+            ><input id="startMutedSwitch" type="checkbox" /></label
+          ><label
+            ><span>记住上次播放位置</span
+            ><input id="resumeSwitch" type="checkbox" checked /></label
+          ><button id="clearHistory">清除播放进度</button>
+        </section>
+        <section>
+          <h3>手势与隐私</h3>
+          <label
+            ><span>张开手掌的保持时间</span
+            ><select id="holdSelect">
+              <option value="350">快 · 0.35 秒</option>
+              <option value="510">标准 · 0.51 秒</option>
+              <option value="750">稳 · 0.75 秒</option>
+            </select></label
+          ><label
+            ><span>镜像摄像头预览</span
+            ><input id="mirrorSwitch" type="checkbox" checked /></label
+          ><label
+            ><span>窗口最小化时关闭摄像头</span
+            ><input id="autostopSwitch" type="checkbox" checked
+          /></label>
+        </section>
+      </div>
+      <p class="hint">
+        支持常见 MP4（H.264/AAC）和 WebM（VP8/VP9）；MKV、MOV 取决于容器和编码。
+      </p>
+      <p class="hint">音量、倍速和播放进度仅保存在这台电脑。</p>
+    </dialog>
+    <script src="./features.js"></script>
+    <script src="./gestures.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

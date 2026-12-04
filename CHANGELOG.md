@@ -39,3 +39,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.9
 
 - 限制播放列表和续播缓存，避免重复导入和长时间使用后无界增长
+
+## 1.0.10
+
+- 重新组织设置界面、补齐键盘提示及 README，优化窄窗口下的阅读和操作

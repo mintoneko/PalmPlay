@@ -9,11 +9,11 @@ SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 ShowInstDetails show
 ShowUninstDetails show
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.0.10.0"
 VIAddVersionKey /LANG=2052 "ProductName" "PalmPlay"
 VIAddVersionKey /LANG=2052 "FileDescription" "PalmPlay Windows Installer"
-VIAddVersionKey /LANG=2052 "FileVersion" "1.0.0.0"
-VIAddVersionKey /LANG=2052 "ProductVersion" "1.0.0"
+VIAddVersionKey /LANG=2052 "FileVersion" "1.0.10.0"
+VIAddVersionKey /LANG=2052 "ProductVersion" "1.0.10"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "PalmPlay"
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -55,7 +55,7 @@ Section "PalmPlay" Core
   CreateShortcut "$SMPROGRAMS\PalmPlay\PalmPlay.lnk" "$INSTDIR\PalmPlay.exe" "" "$INSTDIR\resources\app\build\palmplay.ico"
   CreateShortcut "$SMPROGRAMS\PalmPlay\卸载 PalmPlay.lnk" "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PalmPlay" "DisplayName" "PalmPlay"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PalmPlay" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PalmPlay" "DisplayVersion" "1.0.10"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PalmPlay" "DisplayIcon" "$INSTDIR\resources\app\build\palmplay.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PalmPlay" "Publisher" "PalmPlay"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PalmPlay" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
