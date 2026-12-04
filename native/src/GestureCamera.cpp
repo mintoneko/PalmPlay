@@ -42,9 +42,10 @@ void GestureCamera::toggle(){
     case Qt::PermissionStatus::Denied: message(QStringLiteral("系统未允许访问摄像头"));break;
     default:
         permissionPending_=true;
+        const auto requestGeneration = ++generation_;
         message(QStringLiteral("等待摄像头权限"));
-        app->requestPermission(request,this,[this](const QPermission &reply){
-            if(!permissionPending_)return;
+        app->requestPermission(request,this,[this, requestGeneration](const QPermission &reply){
+            if(!permissionPending_ || requestGeneration != generation_)return;
             permissionPending_=false;
             if(reply.status()==Qt::PermissionStatus::Granted)start();
             else message(QStringLiteral("系统未允许访问摄像头"));
@@ -61,7 +62,7 @@ void GestureCamera::start(){
         workerThread_.start();
     }
     active_=true;
-    ++generation_;
+    const auto cameraGeneration = ++generation_;
     camera_=std::make_unique<QCamera>(device);
     // Prefer a modest camera stream; playback resolution is independent of inference.
     float best=1e8;
@@ -73,8 +74,12 @@ void GestureCamera::start(){
         if(score<best){best=score;selected=candidate;}
     }
     if(!selected.isNull())camera_->setCameraFormat(selected);
-    connect(camera_.get(),&QCamera::errorOccurred,this,[this](QCamera::Error,const QString &){
-        QMetaObject::invokeMethod(this,[this]{stop();message(QStringLiteral("摄像头无法启动"));},Qt::QueuedConnection);
+    connect(camera_.get(),&QCamera::errorOccurred,this,[this, cameraGeneration](QCamera::Error,const QString &){
+        QMetaObject::invokeMethod(this, [this, cameraGeneration] {
+            if (!active_ || cameraGeneration != generation_) return;
+            stop();
+            message(QStringLiteral("摄像头无法启动"));
+        }, Qt::QueuedConnection);
     });
     session_.setCamera(camera_.get());
     camera_->start();
