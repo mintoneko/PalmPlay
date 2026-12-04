@@ -43,7 +43,7 @@ private:
     bool active_=false, busy_=false, permissionPending_=false;
     int holdMs_=550;
     int generation_=0;
-    qint64 lastFrame_=-1000, seekAnchor_=0;
+    qint64 lastFrame_=-1000, seekAnchor_=0, sourceChangedAt_=-1;
     float volumeAnchor_=0;
     GestureState motions_;
 };

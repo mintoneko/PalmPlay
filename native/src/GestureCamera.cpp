@@ -14,6 +14,11 @@ GestureCamera::GestureCamera(QMediaPlayer &player,QAudioOutput &audio,QObject *p
     setHoldMs(QSettings().value("gestures/hold",550).toInt());
     session_.setVideoSink(&sink_);
     connect(&sink_,&QVideoSink::videoFrameChanged,this,&GestureCamera::consume);
+    connect(&player_, &QMediaPlayer::sourceChanged, this, [this] {
+        motions_.reset();
+        // Drop in-flight poses captured while another video was playing.
+        sourceChangedAt_ = clock_.elapsed();
+    });
 }
 GestureCamera::~GestureCamera(){
     stop();
@@ -111,7 +116,7 @@ void GestureCamera::consume(const QVideoFrame &frame){
         auto pose=ready?model_->detect(image,now):std::optional<Pose>{};
         QMetaObject::invokeMethod(this,[this,ready,pose,now,generation]{
             busy_=false;
-            if(generation!=generation_||!active_)return;
+            if(generation!=generation_||!active_||now<=sourceChangedAt_)return;
             if(!ready){stop();message(QStringLiteral("本地手势模型不可用"));return;}
             // Never act on an old pose after a CPU stall or long model startup.
             const auto delivered = clock_.elapsed();
