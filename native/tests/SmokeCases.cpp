@@ -94,19 +94,26 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
         QTimer::singleShot(900, &lifetime, [&] {
             const auto fits = [&](const char *name) {
                 const auto *button = window->findChild<QQuickItem *>(name);
-                if (!button || !button->isVisible() || button->width() <= 0) return false;
+                if (!button) { qWarning() << "Missing control:" << name; return false; }
+                if (!button->isVisible() || button->width() <= 0) {
+                    qWarning() << "Hidden or collapsed control:" << name << button->width();
+                    return false;
+                }
                 const auto bounds = button->mapRectToScene(QRectF(0, 0, button->width(), button->height()));
+                qInfo() << "Scaled control rectangle:" << name << bounds;
                 return bounds.left() >= 0 && bounds.right() <= quickWindow->width() &&
                        bounds.top() >= 0 && bounds.bottom() <= quickWindow->height();
             };
             const auto image = quickWindow->grabWindow();
             const bool scaled = quickWindow->devicePixelRatio() >= 1.45 &&
                                 image.width() > quickWindow->width() && !image.isNull();
-            const bool buttons = fits("gestureSwitch") && fits("fullscreenButton");
-            const bool saved = scaled && buttons && image.save(args.value(screenshot));
+            const bool gesture = fits("gestureSwitch");
+            const bool fullscreen = fits("fullscreenButton");
+            const bool buttons = gesture && fullscreen;
+            const bool saved = !image.isNull() && image.save(args.value(screenshot));
             qInfo() << "Windows UI scale and visible controls:" << quickWindow->devicePixelRatio()
                     << quickWindow->size() << image.size() << buttons << saved;
-            app.exit(saved ? 0 : 25);
+            app.exit(scaled && buttons && saved ? 0 : 25);
         });
         return app.exec();
     }

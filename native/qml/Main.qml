@@ -320,11 +320,14 @@ ApplicationWindow {
         id: panel
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         anchors.margins: 12
-        height: 82; radius: 13; color: "#e6232635"; border.color: "#46495d"
+        // Platform themes and text scaling can increase native control heights.
+        height: Math.ceil(controlsLayout.implicitHeight) + 14
+        radius: 13; color: "#e6232635"; border.color: "#46495d"
         visible: app.keepControlsVisible || app.uiAwake || !app.playing
                  || controlsHover.hovered || options.visible || app.showList
         HoverHandler { id: controlsHover }
         ColumnLayout {
+            id: controlsLayout
             anchors.fill: parent; anchors.margins: 7; spacing: 0
             RowLayout {
                 Layout.fillWidth: true

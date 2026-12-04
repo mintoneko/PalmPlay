@@ -181,6 +181,7 @@ jobs:
           $env:QT_QPA_PLATFORM = 'windows'
           $env:QT_QUICK_BACKEND = 'software'
           $env:QT_SCALE_FACTOR = '1.5'
+          $env:QT_FFMPEG_DECODING_HW_DEVICE_TYPES = ','
           $env:QT_FORCE_STDERR_LOGGING = '1'
           $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
           foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
@@ -193,7 +194,9 @@ jobs:
           Get-Content window-ui.txt -Tail 12
           if ($p.ExitCode -ne 0 -or -not (Test-Path $shot)) { throw "Scaled window test failed ($($p.ExitCode))" }
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
+          if-no-files-found: ignore
           name: PalmPlay-Qt-Windows-UI-test
           path: qt-windows-150.png
       - name: Package validated ZIP
