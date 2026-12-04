@@ -252,7 +252,7 @@ ApplicationWindow {
     }
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: panel.top
+        anchors.bottom: panel.visible ? panel.top : parent.bottom
         anchors.bottomMargin: 16
         width: Math.min(implicitWidth + 18, app.width - 28)
         padding: 6
