@@ -132,6 +132,31 @@ jobs:
             Get-Content ($case.name + '.txt')
             if ($p.ExitCode -ne 0) { throw "$($case.name) failed ($($p.ExitCode))" }
           }
+      - name: Exercise repeated playlist playback and track memory
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:QT_QUICK_BACKEND = 'software'
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $env:QT_FFMPEG_DECODING_HW_DEVICE_TYPES = ','
+          $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
+          $one = (Resolve-Path ui/demo.mp4).Path
+          $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
+          $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--playlist-smoke', ('"' + $one + '"'), ('"' + $two + '"')) -PassThru -RedirectStandardError playlist.txt
+          $deadline = [DateTime]::UtcNow.AddSeconds(70)
+          $peak = 0L
+          while (-not $p.HasExited -and [DateTime]::UtcNow -lt $deadline) {
+            $p.Refresh()
+            try { $peak = [Math]::Max($peak, $p.WorkingSet64) } catch {}
+            Start-Sleep -Milliseconds 250
+          }
+          if (-not $p.HasExited) { $p.Kill(); Get-Content playlist.txt -Tail 12; throw "Playlist stress test timed out" }
+          Get-Content playlist.txt -Tail 12
+          Write-Host ("Camera-off playlist sampled peak working set: {0:N1} MiB" -f ($peak / 1MB))
+          if ($p.ExitCode -ne 0) { throw "Playlist stress test failed ($($p.ExitCode))" }
       - name: Start with the real Windows window plugin
         shell: pwsh
         run: |

@@ -1,4 +1,5 @@
 #include "PlaybackLifecycle.h"
+#include "PlaylistSmoke.h"
 #include "ResumeStore.h"
 #include <QTemporaryDir>
 #include "CaptionTrack.h"
@@ -23,7 +24,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.10");
+    app.setApplicationVersion("2.0.0-preview.11");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -42,9 +43,11 @@ int main(int argc, char **argv) {
     args.addOption(historySmoke);
     const QCommandLineOption trackSmoke("track-smoke", "Check multi-track media selection.", "file");
     args.addOption(trackSmoke);
+    const QCommandLineOption repeatSmoke("playlist-smoke", "Exercise repeated source changes and seeks.");
+    args.addOption(repeatSmoke);
     args.addPositionalArgument("video", "Local videos to open", "[video...]");
     args.process(app);
-    if (args.isSet(smoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke))
+    if (args.isSet(smoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke) || args.isSet(repeatSmoke))
         app.setApplicationName("PalmPlayQtTest");
 
     if (args.isSet(gestureSmoke)) {
@@ -102,7 +105,7 @@ int main(int argc, char **argv) {
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, savePosition);
     QObject::connect(&player, &QMediaPlayer::sourceChanged, &app, [&] { restored = false; });
     const auto tryRestore = [&] {
-        if (!player.isSeekable() || restored || player.duration() <= 0 || args.isSet(smoke) || args.isSet(launchSmoke)) return;
+        if (!player.isSeekable() || restored || player.duration() <= 0 || args.isSet(smoke) || args.isSet(launchSmoke) || args.isSet(repeatSmoke)) return;
         restored = true;
         const auto resume = history.restore(player.source(), player.duration());
         if (resume > 0) player.setPosition(resume);
@@ -142,6 +145,9 @@ int main(int argc, char **argv) {
     engine.rootContext()->setContextProperty("startupFiles", startupFiles);
     engine.load(QUrl("qrc:/qml/Main.qml"));
     if (engine.rootObjects().isEmpty()) return 2;
+
+    if (args.isSet(repeatSmoke))
+        return playlistSmoke(app, player, audio, engine.rootObjects().first(), startupFiles);
 
     if (args.isSet(launchSmoke)) {
         auto *window = engine.rootObjects().first();
