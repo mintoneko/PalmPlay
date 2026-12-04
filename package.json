@@ -1,7 +1,7 @@
 {
   "name": "palmplay",
   "productName": "PalmPlay",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Windows gesture-controlled video player",
   "main": "main.cjs",
   "private": true,

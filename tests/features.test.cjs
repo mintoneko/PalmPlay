@@ -54,3 +54,8 @@ test('display fit cycles deterministically; unsupported codecs get a different e
   assert.equal(F.layoutNext('scale-down'),'contain');
   assert.notEqual(F.mediaError(4),F.mediaError(2));
 });
+test('queue editing preserves active entry when another row moves or disappears',()=>{
+  assert.deepEqual(F.queueEdit(['a','b','c'],1,0,1),{items:['b','a','c'],active:0});
+  assert.deepEqual(F.queueEdit(['a','b','c'],1,1,0),{items:['a','c'],active:-1});
+  assert.deepEqual(F.queueEdit(['a','b','c'],2,0,0),{items:['b','c'],active:1});
+});

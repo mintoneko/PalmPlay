@@ -105,7 +105,17 @@ function renderQueue(){
     const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=item.name;
     if(i===current)button.setAttribute('aria-current','true');
     button.addEventListener('click',()=>playItem(i));
-    li.append(button);list.append(li);
+    const actions=document.createElement('div');actions.className='queue-row-actions';
+    for(const [label,glyph,direction] of [['上移','↑',-1],['下移','↓',1],['移除','×',0]]){
+      const control=document.createElement('button');control.type='button';control.textContent=glyph;
+      control.setAttribute('aria-label',label+' '+item.name);
+      control.disabled=direction!==0&&(i+direction<0||i+direction>=queue.length);
+      control.onclick=()=>{
+        const edit=F.queueEdit(queue,current,i,direction);queue=edit.items;current=edit.active;renderQueue();
+      };
+      actions.append(control);
+    }
+    li.append(button,actions);list.append(li);
   });
 }
 function playItem(i) {

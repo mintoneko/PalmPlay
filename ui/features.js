@@ -86,6 +86,16 @@ function mediaError(code){return ({
   3:'视频无法解码。请试试 H.264/AAC 格式的 MP4 或 VP8/VP9 格式的 WebM。',
   4:'这个文件格式或编码暂不支持。请试试 MP4 或 WebM。'
 })[code]||'无法播放此文件。';}
-const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError};
+// Queue entries use array indices; preserve the active entry when rows move.
+function queueEdit(items,active,index,direction){
+  if(!Number.isInteger(index)||index<0||index>=items.length)return {items,active};
+  const next=items.slice();
+  if(direction===0){next.splice(index,1);return {items:next,active:index===active?-1:index<active?active-1:active};}
+  const target=index+direction;
+  if((direction!==1&&direction!==-1)||target<0||target>=next.length)return {items,active};
+  [next[index],next[target]]=[next[target],next[index]];
+  return {items:next,active:active===index?target:active===target?index:active};
+}
+const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit};
 if(typeof module!=='undefined')module.exports=api;else root.PalmFeatures=api;
 })(globalThis);
