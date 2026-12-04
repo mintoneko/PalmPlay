@@ -21,6 +21,8 @@ ApplicationWindow {
     property int current: -1
     property bool showList: false
     property bool returnToMaximized: false
+    readonly property bool isFullScreen: visibility === Window.FullScreen
+    readonly property bool compact: width < 760
     property bool uiAwake: true
     property string problem: ""
     property bool repeat: false
@@ -122,6 +124,7 @@ ApplicationWindow {
     function leaveFullscreen() {
         if (returnToMaximized) showMaximized()
         else showNormal()
+        wake()
     }
     function full() {
         if (visibility === Window.FullScreen) {
@@ -129,6 +132,7 @@ ApplicationWindow {
         } else {
             returnToMaximized = visibility === Window.Maximized
             showFullScreen()
+            wake()
         }
     }
     function markLoop() {
@@ -324,7 +328,10 @@ ApplicationWindow {
                     onClicked: gestureCamera.toggle()
                 }
                 ToolButton { text: "更多"; onClicked: options.open() }
-                ToolButton { text: "全屏"; onClicked: app.full() }
+                ToolButton {
+                    text: app.isFullScreen ? "退出全屏" : "全屏"
+                    onClicked: app.full()
+                }
             }
         }
         Menu {
