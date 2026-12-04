@@ -20,12 +20,13 @@ ApplicationWindow {
     Component.onCompleted: if (startupFiles.length) app.addFiles(startupFiles)
     property int current: -1
     property bool showList: false
+    property bool returnToMaximized: false
     property bool uiAwake: true
     property string problem: ""
     property bool repeat: false
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
-    onVisibilityChanged: if (visibility === Window.Minimized) gestureCamera.stop()
+    onVisibilityChanged: if (app.visibility === Window.Minimized) gestureCamera.stop()
     function wake() { uiAwake = true; fade.restart() }
     function format(ms) {
         const seconds = Math.floor(Math.max(0, ms) / 1000)
@@ -61,8 +62,17 @@ ApplicationWindow {
         queue = held
         if (first >= 0) playbackAt(first)
     }
+    function leaveFullscreen() {
+        if (returnToMaximized) showMaximized()
+        else showNormal()
+    }
     function full() {
-        if (visibility === Window.FullScreen) showNormal(); else showFullScreen()
+        if (visibility === Window.FullScreen) {
+            leaveFullscreen()
+        } else {
+            returnToMaximized = visibility === Window.Maximized
+            showFullScreen()
+        }
     }
     Timer { id: fade; interval: 2600; onTriggered: app.uiAwake = false }
     FileDialog {
@@ -90,7 +100,7 @@ ApplicationWindow {
     Shortcut { sequence: "Right"; onActivated: app.seek(enginePlayer.position + 10000) }
     Shortcut { sequence: "F"; onActivated: app.full() }
     Shortcut { sequence: "M"; onActivated: engineAudio.muted = !engineAudio.muted }
-    Shortcut { sequence: "Escape"; enabled: app.visibility === Window.FullScreen; onActivated: app.showNormal() }
+    Shortcut { sequence: "Escape"; enabled: app.visibility === Window.FullScreen; onActivated: app.leaveFullscreen() }
     Connections {
         target: enginePlayer
         function onErrorOccurred(error, errorString) {
