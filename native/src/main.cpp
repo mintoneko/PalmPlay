@@ -1,3 +1,4 @@
+#include "PlaybackLifecycle.h"
 #include "ResumeStore.h"
 #include <QTemporaryDir>
 #include "CaptionTrack.h"
@@ -88,16 +89,19 @@ int main(int argc, char **argv) {
     player.setAudioOutput(&audio);
     QSettings settings;
     ResumeStore history(settings);
+    PlaybackLifecycle lifecycle(player,history);
     bool restored = false;
     const auto savePosition = [&] { history.save(player.source(), player.duration(), player.position()); };
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, savePosition);
     QObject::connect(&player, &QMediaPlayer::sourceChanged, &app, [&] { restored = false; });
-    QObject::connect(&player, &QMediaPlayer::seekableChanged, &app, [&](bool seekable) {
-        if (!seekable || restored || player.duration() <= 0 || args.isSet(smoke) || args.isSet(launchSmoke)) return;
+    const auto tryRestore = [&] {
+        if (!player.isSeekable() || restored || player.duration() <= 0 || args.isSet(smoke) || args.isSet(launchSmoke)) return;
         restored = true;
         const auto resume = history.restore(player.source(), player.duration());
         if (resume > 0) player.setPosition(resume);
-    });
+    };
+    QObject::connect(&player, &QMediaPlayer::seekableChanged, &app, tryRestore);
+    QObject::connect(&player, &QMediaPlayer::durationChanged, &app, tryRestore);
     audio.setVolume(std::clamp(settings.value("playback/volume", .72).toFloat(),0.0f,1.0f));
     QObject::connect(&audio,&QAudioOutput::volumeChanged,&app,[&](float volume){
         settings.setValue("playback/volume",volume);
@@ -108,15 +112,10 @@ int main(int argc, char **argv) {
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("enginePlayer", &player);
     engine.rootContext()->setContextProperty("engineAudio", &audio);
-    engine.rootContext()->setContextProperty("initialResumeEnabled", history.enabled());
-    QObject notification;
-    engine.rootContext()->setContextProperty("lifecycle", &notification);
-    notification.setProperty("resumeEnabled",history.enabled());
+    engine.rootContext()->setContextProperty("lifecycle", &lifecycle);
     QTimer savePeriod;
     savePeriod.setInterval(2500);
     QObject::connect(&savePeriod,&QTimer::timeout,&app,[&] {
-        const bool enabled = notification.property("resumeEnabled").toBool();
-        if (history.enabled()!=enabled) history.setEnabled(enabled);
         if (player.playbackState()==QMediaPlayer::PlayingState) savePosition();
     });
     savePeriod.start();

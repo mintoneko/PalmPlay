@@ -26,7 +26,6 @@ ApplicationWindow {
     property bool repeat: false
     property real loopA: -1
     property real loopB: -1
-    property bool rememberPosition: initialResumeEnabled
     property double sleepDeadline: 0
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
@@ -52,6 +51,7 @@ ApplicationWindow {
     }
     function playbackAt(i) {
         if (i < 0 || i >= queue.length) return
+        lifecycle.capture()
         current = i
         loopA = -1
         loopB = -1
@@ -261,7 +261,7 @@ ApplicationWindow {
             id: options
             x: Math.max(6, panel.width - implicitWidth); y: -implicitHeight - 4
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
-            MenuItem { text: "断点续播"; checkable: true; checked: app.rememberPosition; onToggled: { app.rememberPosition = checked; lifecycle.resumeEnabled = checked } }
+            MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }
             MenuItem {
                 text: app.loopB >= 0 ? "重设 A/B" : app.loopA >= 0 ? "设置 B 点" : "设置 A 点"
                 enabled: enginePlayer.seekable
