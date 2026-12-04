@@ -84,6 +84,18 @@ ApplicationWindow {
         enginePlayer.play()
         wake()
     }
+    function replaceQueue(items) {
+        const offset = Math.max(0, playlistView.contentY - playlistView.originY)
+        queue = items
+        // ListView updates the new model's geometry asynchronously.
+        if (showList && offset > 0) {
+            Qt.callLater(function() {
+                playlistView.forceLayout()
+                const limit = Math.max(0, playlistView.contentHeight - playlistView.height)
+                playlistView.contentY = playlistView.originY + Math.min(offset, limit)
+            })
+        }
+    }
     function addFiles(files, enqueueOnly) {
         const held = queue.slice()
         let first = -1
@@ -94,7 +106,7 @@ ApplicationWindow {
             if (i < 0 && held.length < 150) { held.push(value); i = held.length - 1 }
             if (i >= 0 && first < 0) first = i
         }
-        queue = held
+        if (held.length !== queue.length) replaceQueue(held)
         if (first >= 0 && (!enqueueOnly || !hasMedia)) playbackAt(first)
     }
     function removeQueued(i) {
@@ -102,7 +114,7 @@ ApplicationWindow {
         const next = queue.slice()
         next.splice(i, 1)
         if (i < current) current -= 1
-        queue = next
+        replaceQueue(next)
     }
     function clearQueued() {
         if (current < 0) { queue = []; return }
@@ -516,6 +528,7 @@ ApplicationWindow {
                 ToolButton { text: "清空其余"; enabled: app.itemCount > 1; onClicked: app.clearQueued() }
             }
             ListView {
+                id: playlistView
                 Layout.fillWidth: true; Layout.fillHeight: true; clip: true
                 model: app.queue
                 delegate: RowLayout {
