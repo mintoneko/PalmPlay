@@ -1,3 +1,5 @@
+#include "ResumeStore.h"
+#include <QTemporaryDir>
 #include "CaptionTrack.h"
 #include "GestureCamera.h"
 #include <QPainter>
@@ -32,6 +34,8 @@ int main(int argc, char **argv) {
     args.addOption(subtitleSmoke);
     const QCommandLineOption launchSmoke("launch-smoke", "Check that shell file arguments enter the playlist.");
     args.addOption(launchSmoke);
+    const QCommandLineOption historySmoke("history-smoke", "Check resume boundaries and erase settings.");
+    args.addOption(historySmoke);
     args.addPositionalArgument("video", "Local videos to open", "[video...]");
     args.process(app);
 
@@ -59,10 +63,37 @@ int main(int argc, char **argv) {
         qInfo()<<"Local SRT timed cue passed:"<<pass;
         return pass?0:13;
     }
+    if (args.isSet(historySmoke)) {
+        QTemporaryDir temp;
+        QSettings isolated(temp.filePath("settings.ini"), QSettings::IniFormat);
+        ResumeStore history(isolated);
+        const auto file = QUrl::fromLocalFile(temp.filePath("video.mp4"));
+        history.save(file, 20000, 9000);
+        bool pass = history.restore(file, 20000) == 9000;
+        history.save(file, 20000, 19500);
+        pass = pass && history.restore(file, 20000) == 0;
+        history.save(file, 20000, 7000);
+        history.setEnabled(false);
+        history.setEnabled(true);
+        pass = pass && history.restore(file, 20000) == 0;
+        qInfo() << "Resume saves, skips final seconds and clears on switch-off:" << pass;
+        return pass ? 0 : 15;
+    }
     QMediaPlayer player;
     QAudioOutput audio;
     player.setAudioOutput(&audio);
     QSettings settings;
+    ResumeStore history(settings);
+    bool restored = false;
+    const auto savePosition = [&] { history.save(player.source(), player.duration(), player.position()); };
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, savePosition);
+    QObject::connect(&player, &QMediaPlayer::sourceChanged, &app, [&] { restored = false; });
+    QObject::connect(&player, &QMediaPlayer::seekableChanged, &app, [&](bool seekable) {
+        if (!seekable || restored || player.duration() <= 0 || args.isSet(smoke) || args.isSet(launchSmoke)) return;
+        restored = true;
+        const auto resume = history.restore(player.source(), player.duration());
+        if (resume > 0) player.setPosition(resume);
+    });
     audio.setVolume(std::clamp(settings.value("playback/volume", .72).toFloat(),0.0f,1.0f));
     QObject::connect(&audio,&QAudioOutput::volumeChanged,&app,[&](float volume){
         settings.setValue("playback/volume",volume);
@@ -73,6 +104,18 @@ int main(int argc, char **argv) {
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("enginePlayer", &player);
     engine.rootContext()->setContextProperty("engineAudio", &audio);
+    engine.rootContext()->setContextProperty("initialResumeEnabled", history.enabled());
+    QObject notification;
+    engine.rootContext()->setContextProperty("lifecycle", &notification);
+    notification.setProperty("resumeEnabled",history.enabled());
+    QTimer savePeriod;
+    savePeriod.setInterval(2500);
+    QObject::connect(&savePeriod,&QTimer::timeout,&app,[&] {
+        const bool enabled = notification.property("resumeEnabled").toBool();
+        if (history.enabled()!=enabled) history.setEnabled(enabled);
+        if (player.playbackState()==QMediaPlayer::PlayingState) savePosition();
+    });
+    savePeriod.start();
     engine.rootContext()->setContextProperty("gestureCamera", &gestures);
     engine.rootContext()->setContextProperty("localCaptions", &captions);
     QVariantList startupFiles;

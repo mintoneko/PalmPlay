@@ -24,6 +24,7 @@ ApplicationWindow {
     property bool uiAwake: true
     property string problem: ""
     property bool repeat: false
+    property bool rememberPosition: initialResumeEnabled
     property double sleepDeadline: 0
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
@@ -238,6 +239,7 @@ ApplicationWindow {
             id: options
             x: Math.max(6, panel.width - implicitWidth); y: -implicitHeight - 4
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
+            MenuItem { text: "断点续播"; checkable: true; checked: app.rememberPosition; onToggled: { app.rememberPosition = checked; lifecycle.resumeEnabled = checked } }
             MenuItem { text: "单片循环"; checkable: true; checked: app.repeat; onToggled: app.repeat = checked }
             Menu {
                 title: app.sleepDeadline ? "定时暂停 · 已开启" : "定时暂停"
