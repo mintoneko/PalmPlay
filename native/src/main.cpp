@@ -102,6 +102,12 @@ int main(int argc, char **argv) {
     };
     QObject::connect(&player, &QMediaPlayer::seekableChanged, &app, tryRestore);
     QObject::connect(&player, &QMediaPlayer::durationChanged, &app, tryRestore);
+    if (!args.isSet(smoke)) {
+        audio.setMuted(settings.value("playback/muted", false).toBool());
+        QObject::connect(&audio, &QAudioOutput::mutedChanged, &app, [&](bool muted) {
+            settings.setValue("playback/muted", muted);
+        });
+    }
     audio.setVolume(std::clamp(settings.value("playback/volume", .72).toFloat(),0.0f,1.0f));
     QObject::connect(&audio,&QAudioOutput::volumeChanged,&app,[&](float volume){
         settings.setValue("playback/volume",volume);
