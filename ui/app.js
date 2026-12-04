@@ -226,7 +226,7 @@ function cameraUi(label,active,info){
 }
 function process(now){
   if(!stream)return;
-  if(camera.readyState>=2&&camera.currentTime!==prevTime&&now-prevWall>=42){
+  if(camera.readyState>=2&&camera.currentTime!==prevTime&&now-prevWall>=55){
     prevTime=camera.currentTime;prevWall=now;
     try{
       const p=recognizer.detectForVideo(camera,now).landmarks[0];draw(p);
@@ -256,10 +256,13 @@ async function createRecognizer(){
   const wasm=await FilesetResolver.forVisionTasks('./vendor/wasm');
   return await HandLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:'./vendor/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.60,minHandPresenceConfidence:.56,minTrackingConfidence:.55});
 }
+// Dispose the WASM task as well as capture tracks. Turning off gestures frees the model heap.
 function stop(info='开启后，把一只手放在画面中央。'){
   sequence++;loading=false;cancelAnimationFrame(frame);frame=0;
   const old=stream;stream=null;if(old)old.getTracks().forEach(t=>t.stop());
-  camera.srcObject=null;$('palmProgress').hidden=true;engine.reset();prevTime=-1;prevWall=0;
+  camera.srcObject=null;
+  const previous=recognizer;recognizer=null;try{previous?.close();}catch(e){console.error(e);}
+  canvas.width=1;canvas.height=1;$('palmProgress').hidden=true;engine.reset();prevTime=-1;prevWall=0;
   $('preview').classList.remove('active');$('cameraToggle').setAttribute('aria-pressed','false');$('cameraToggle').lastElementChild.textContent='开启摄像头';
   cameraUi('未开启',false,info);
 }
@@ -269,7 +272,7 @@ $('cameraToggle').onclick=async()=>{
   const token=++sequence;loading=true;let phase='permission';
   $('cameraToggle').lastElementChild.textContent='取消开启';cameraUi('连接中',false,'正在连接摄像头…');
   try{
-    const acquired=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+    const acquired=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:480},height:{ideal:360},frameRate:{ideal:20,max:24},facingMode:'user'},audio:false});
     if(token!==sequence){acquired.getTracks().forEach(t=>t.stop());return;}
     stream=acquired;camera.srcObject=stream;
     stream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(token===sequence)stop('摄像头已断开。');}));

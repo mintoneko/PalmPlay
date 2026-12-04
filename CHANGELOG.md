@@ -7,3 +7,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.1
 
 - 播放列表支持重排和移除，编辑时保持正在播放的视频不变
+
+## 1.0.2
+
+- 关闭摄像头时释放识别模型和画布，并限制采集和识别帧率
