@@ -1,45 +1,66 @@
-# PalmPlay 1.0.10 · Windows 桌面版
+# PalmPlay
 
-## 安装与使用
+**一款用手势操控的 Windows 视频播放器。** 打开本地视频，然后张开手掌暂停或播放。不使用手势时，也可以用鼠标和键盘操作。
 
-1. 在 Windows 10/11 的 Intel 或 AMD 64 位电脑上解压发行包，打开 `PalmPlay-1.0.10-Windows-x64-Setup.exe`。这是独立桌面软件，不用安装 Python、Node.js 或浏览器，不用管理员权限。
-2. 从开始菜单打开 **PalmPlay**。可用「试播示例」快速测试，也可打开或拖入本地视频。卸载入口在 Windows「已安装的应用」。
-3. 要用手势时点「开启摄像头」。若系统拒绝，到「设置 → 隐私和安全性 → 摄像头」允许桌面应用访问摄像头。
-4. 该安装包没有数字签名，系统可能显示未知发布者。请核对发行包里的 SHA-256；不要为此关闭系统防护。
+[下载 Windows 版](https://github.com/mintoneko/PalmPlay/releases/latest) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/mintoneko/PalmPlay/issues)
 
-## 手势与播放
+![PalmPlay 的深色播放器界面，右侧是摄像头预览和手势指南](docs/palmplay.png)
 
-- **张开手掌**并停留约半秒：播放或暂停。收手后可再次触发，保持时间可调。
-- **拇指和食指捏住后横移**：调进度。**竖移**：调音量。第一次明显移动锁定方向，松手后可改方向。
-- **播放器功能**：播放列表与循环、A/B 段落循环、0.5–2 倍速、断点续播、SRT/VTT 外挂字幕及同步偏移、全屏和快捷键。
-- 摄像头默认关闭，不采集麦克风。画面和文件在本机处理，模型已随安装包提供，应用不向公网发起请求。
-- 建议使用 MP4（H.264/AAC）或 WebM（VP8/VP9）。不保证兼容全部 MKV、HEVC、DVD、DRM、ASS 或内嵌字幕。
+## 快速开始
 
-## 实现
+1. 在 Windows 10 或 11（x64）上下载发布页中的 `Windows-x64-Setup.exe` 并运行。无需额外安装 Python、Node.js 或浏览器。安装器未签名，下载页提供 SHA-256 校验文件。
+2. 点击「试播示例」体验，或拖入本地视频。推荐 MP4（H.264/AAC）或 WebM（VP8/VP9）；MKV、MOV 等取决于文件所用的容器和编解码器。
+3. 需要手势时再点击「开启摄像头」。如果系统拒绝，在 Windows 的「隐私和安全性 → 摄像头」允许桌面应用访问；也可继续用键鼠播放。
 
-- 前端：HTML/CSS/JavaScript，实现播放器、播放状态和手势交互。
-- 桌面层：Electron + Node.js（JavaScript），管理窗口、离线资源和摄像头权限；没有远程后端。
-- 播放：Electron 内置 Chromium 的媒体引擎。识别：MediaPipe Hand Landmarker + WASM。
+| 手势                     | 操作           |
+| ------------------------ | -------------- |
+| 张开手掌，停留约半秒     | 播放或暂停     |
+| 拇指和食指捏住，左右移动 | 后退或前进     |
+| 捏住后上下移动           | 提高或降低音量 |
 
-## 开源参考
+捏合后，首次明显移动会锁定调节方向；松手可以重新选择方向。手掌停留时间可在设置里调整。
 
-- [IINA](https://github.com/iina/iina)：播放器布局、播放列表、字幕与快捷键的交互参考。
-- [mpv](https://mpv.io/manual/stable/)：watch-later、A/B 循环与字幕时序。
-- [VLC](https://docs.videolan.me/vlc-user/desktop/3.0/en/basic/settings/adjustmentsandeffects.html)：字幕偏移等播放器习惯。
-- [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js) 和 [Electron](https://www.electronjs.org/docs/latest/api/protocol/)：实际依赖及 API。运行库、模型和相关许可随程序分发。未移植 IINA、mpv 或 VLC 的实现代码。
+## 播放和隐私
 
-开发包中的 `CHANGELOG.md` 记录各轮迭代。运行 `npm test` 可跑单元测试；可选的 `tests/browser.integration.cjs` 使用 Chromium 跑界面与手势链路。安装包可用 NSIS 复现，见 `build/build-windows.sh`。Windows 真机安装及实体摄像头仍需要在目标设备验证。
+- **看片：** 全屏、影院模式、播放列表重排和循环、0.5–2 倍速、可选断点续播。
+- **定位：** `Ctrl+G` 跳到指定时间、会话内时间书签、A/B 区间循环。
+- **字幕：** 导入 SRT 或 VTT，可调整同步偏移。支持 UTF-8、带 BOM 的 UTF-16 和 GB18030。
+- **开关：** 启动静音、自动下一项、定时暂停、摄像头镜像、最小化关闭摄像头。
+- **本地处理：** 摄像头默认关闭，不录制视频、不请求麦克风。关闭识别时释放摄像头轨道和识别实例。播放历史只保存在本机，可以清除或关闭。
 
-## 1.0.x：新增功能与资源控制
+## 从源码运行
 
-- 播放列表支持重排、移除和去重，并可关闭自动下一项。
-- Ctrl+G 跳转到秒数或时:分:秒，另支持时间书签、定时暂停、影院模式和启动静音。
-- 支持 UTF-8、UTF-16 BOM 及 GB18030 外挂字幕。设置按播放和手势分区。
-- 摄像头停止会释放推理对象、视频轨和画布。默认采集约 480×360，推理节流，队列最多保留 150 项，续播缓存最多保留 100 项。以上是实现上的限制，不代表已经在 Windows 实测某个内存数字。
-- [更新记录](CHANGELOG.md)列出这批十次迭代，每一版都有对应 Git 标签。
+需要 Node.js 22+。Windows 用户可在 Git Bash 中运行：
 
-### 构建和测试
+```bash
+git clone https://github.com/mintoneko/PalmPlay.git
+cd PalmPlay
+bash build/release-models.sh
+npm install
+npm start
+```
 
-Node.js 22+；在克隆的源码目录执行 `bash build/release-models.sh` 获取已固定版本的运行依赖，再运行 `npm install`、`npm test`、`npm start`。仓库不包含摄像头测试素材或用户设置。Windows 安装器构建需 Electron Windows x64 ZIP、官方 SHA-256 列表、NSIS、sha256sum 和 unzip：
-`build/build-windows.sh <electron-win.zip> <SHASUMS256.txt> <输出 exe>`。
-可选回归：`npx playwright install chromium` 后执行 `node --test tests/browser.integration.cjs`。如要跑手势端到端，令 `PALM_HAND_FIXTURE` 指向经授权且完全张开的手掌 JPEG 图片。
+| 目录                             | 职责                                  |
+| -------------------------------- | ------------------------------------- |
+| `main.cjs`、`protocol-utils.cjs` | Electron 窗口、本地资源协议和权限     |
+| `ui/`                            | 播放器界面、播放状态、手势与字幕      |
+| `tests/`                         | 单元测试和 Chromium 集成测试          |
+| `build/`                         | 下载固定版本依赖、生成 Windows 安装器 |
+
+```bash
+npm test
+npx playwright install chromium
+node --test tests/browser.integration.cjs
+```
+
+可用 `PALM_HAND_FIXTURE` 指定一张获准使用的单手张掌 JPEG，验证离线识别链路。测试素材不应提交到仓库。构建 Windows 安装器还需 NSIS、Electron Windows x64 ZIP 及官方校验清单：
+
+```bash
+bash build/build-windows.sh <electron-win.zip> <SHASUMS256.txt> <输出.exe>
+```
+
+## 技术与反馈
+
+使用 **Electron + JavaScript**，界面为 HTML/CSS，视频由 Chromium 的媒体引擎解码，手势由 [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js) 在本机处理，不依赖服务端。界面和操作参考 [IINA](https://github.com/iina/iina)、[mpv](https://mpv.io/manual/stable/) 和 [VLC](https://docs.videolan.me/vlc-user/desktop/3.0/en/)。
+
+提交问题时，请附上 PalmPlay 和 Windows 版本、复现步骤、预期和实际行为。如果是播放问题，说明容器和编码即可，不必上传私人视频。开发和发布约定见 [CONTRIBUTING](CONTRIBUTING.md)。
