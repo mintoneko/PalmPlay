@@ -1,6 +1,8 @@
 #pragma once
 #include "ResumeStore.h"
 #include <QMediaPlayer>
+#include <QMediaMetaData>
+#include <QSize>
 #include <QObject>
 #include <QStringList>
 
