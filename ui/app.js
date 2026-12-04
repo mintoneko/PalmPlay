@@ -188,13 +188,23 @@ media.addEventListener('error',()=>{
   $('dimensions').textContent='本地播放';$('filename').textContent='未打开视频';document.title='PalmPlay · 手势视频播放器';
   announce(F.mediaError(media.error?.code));update();
 });
+$('jumpOpen').onclick=()=>{
+  if(!duration()){announce('请先打开视频');return;}
+  $('jumpInput').value=fmt(media.currentTime);$('jumpError').textContent='';
+  $('jumpDialog').showModal();$('jumpInput').select();
+};
+$('jumpForm').onsubmit=e=>{
+  e.preventDefault();const seconds=F.jumpSeconds($('jumpInput').value);
+  if(seconds===null||seconds>duration()){$('jumpError').textContent='输入有效时间，不能超过 '+fmt(duration())+'。';return;}
+  setTime(seconds);$('jumpDialog').close();
+};
 $('helpOpen').onclick=()=>$('helpDialog').showModal();
 window.addEventListener('keydown',e=>{
   const target=e.target instanceof HTMLElement?e.target:null;
   const action=F.shortcut({key:e.key,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,altKey:e.altKey,repeat:e.repeat,isComposing:e.isComposing,
     field:!!target?.closest('input,select,textarea,[contenteditable]'),button:!!target?.closest('button'),dialog:!!document.querySelector('dialog[open]')});
   if(!action)return;
-  const calls={open:()=>$('file').click(),play:()=>toggle(),back:()=>setTime(media.currentTime-10),forward:()=>setTime(media.currentTime+10),
+  const calls={jump:()=>$('jumpOpen').click(),open:()=>$('file').click(),play:()=>toggle(),back:()=>setTime(media.currentTime-10),forward:()=>setTime(media.currentTime+10),
     louder:()=>setVolume(media.volume+.05,true),quieter:()=>setVolume(media.volume-.05,true),full:fullscreen,mute:()=>$('mute').click(),
     queue:()=>$('queueOpen').click(),camera:()=>$('cameraToggle').click(),loop:markLoop,
     help:()=>$('helpOpen').click(),previous:()=>playItem(current-1),next:()=>playItem(current+1)};

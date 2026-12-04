@@ -59,3 +59,8 @@ test('queue editing preserves active entry when another row moves or disappears'
   assert.deepEqual(F.queueEdit(['a','b','c'],1,1,0),{items:['a','c'],active:-1});
   assert.deepEqual(F.queueEdit(['a','b','c'],2,0,0),{items:['b','c'],active:1});
 });
+test('jump accepts second and colon formats without accepting malformed times',()=>{
+  assert.equal(F.jumpSeconds('65.5'),65.5);assert.equal(F.jumpSeconds('1:23'),83);
+  assert.equal(F.jumpSeconds('1:02:03'),3723);assert.equal(F.jumpSeconds('1:61'),null);
+  assert.equal(F.jumpSeconds('1.5:10'),null);assert.equal(F.jumpSeconds(''),null);
+});

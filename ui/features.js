@@ -72,6 +72,7 @@ function shortcut(e){
   if(e.isComposing||e.altKey)return null;
   const key=e.key?.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&key==='o')return 'open';
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&key==='g'&&!e.dialog)return 'jump';
   if(e.ctrlKey||e.metaKey||e.dialog||e.field)return null;
   if(e.repeat&&[' ','f','m','p','g','l','?'].includes(key))return null;
   if(key===' '&&e.button)return null;
@@ -96,6 +97,13 @@ function queueEdit(items,active,index,direction){
   [next[index],next[target]]=[next[target],next[index]];
   return {items:next,active:active===index?target:active===target?index:active};
 }
-const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit};
+function jumpSeconds(raw){
+  const parts=String(raw).trim().split(':');
+  if(parts.length>3||parts.some(p=>!/^\d+(?:\.\d+)?$/.test(p)))return null;
+  if(parts.slice(0,-1).some(p=>p.includes('.'))||parts.length>1&&parts.slice(1).some(p=>Number(p)>=60))return null;
+  const value=parts.reduce((n,p)=>n*60+Number(p),0);
+  return Number.isFinite(value)?value:null;
+}
+const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds};
 if(typeof module!=='undefined')module.exports=api;else root.PalmFeatures=api;
 })(globalThis);

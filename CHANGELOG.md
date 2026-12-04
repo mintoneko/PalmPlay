@@ -11,3 +11,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.2
 
 - 关闭摄像头时释放识别模型和画布，并限制采集和识别帧率
+
+## 1.0.3
+
+- 加入按时间精确跳转和 Ctrl+G 快捷键
