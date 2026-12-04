@@ -55,9 +55,14 @@ jobs:
           foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
             Remove-Item "Env:$name" -ErrorAction SilentlyContinue
           }
-          foreach ($media in @('ui/demo.mp4','native/tests/codec-hevc.mkv','native/tests/codec-vp9.webm')) {
+          $env:QT_FFMPEG_DECODING_HW_DEVICE_TYPES = ','
+          $unicodeMovie = Join-Path (Get-Location) '本地 测试.mp4'
+          Copy-Item ui/demo.mp4 $unicodeMovie
+          foreach ($media in @($unicodeMovie,'native/tests/codec-hevc.mkv','native/tests/codec-vp9.webm','native/tests/codec-4k.mp4')) {
             $movie = (Resolve-Path $media).Path
-            $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--smoke', ('"' + $movie + '"')) -PassThru -RedirectStandardError smoke.txt
+            $arguments = @('--smoke', ('"' + $movie + '"'))
+            if ($media -like '*codec-4k.mp4') { $arguments += '--expect-4k' }
+            $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList $arguments -PassThru -RedirectStandardError smoke.txt
             $deadline = [DateTime]::UtcNow.AddSeconds(45)
             $peak = 0
             while (-not $p.HasExited -and [DateTime]::UtcNow -lt $deadline) {

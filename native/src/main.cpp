@@ -23,12 +23,14 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.9");
+    app.setApplicationVersion("2.0.0-preview.10");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
     const QCommandLineOption smoke("smoke", "Validate a decoded frame, pause, and seek.", "file");
     args.addOption(smoke);
+    const QCommandLineOption expect4k("expect-4k", "Require native 3840x2160 decoded frames during smoke tests.");
+    args.addOption(expect4k);
     const QCommandLineOption gestureSmoke("gesture-smoke","Validate the offline model on a licensed test fixture.","image");
     args.addOption(gestureSmoke);
     const QCommandLineOption subtitleSmoke("subtitle-smoke","Validate local SRT handling.","file");
@@ -42,6 +44,8 @@ int main(int argc, char **argv) {
     args.addOption(trackSmoke);
     args.addPositionalArgument("video", "Local videos to open", "[video...]");
     args.process(app);
+    if (args.isSet(smoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke))
+        app.setApplicationName("PalmPlayQtTest");
 
     if (args.isSet(gestureSmoke)) {
         QImage image(args.value(gestureSmoke));
@@ -222,7 +226,12 @@ int main(int argc, char **argv) {
         QObject::connect(sink, &QVideoSink::videoFrameChanged, &app, [&](const QVideoFrame &frame) {
             if (!frame.isValid() || checked) return;
             checked = true;
-            if (frame.width() < 10 || frame.height() < 10) { app.exit(4); return; }
+            if (frame.width() < 10 || frame.height() < 10 ||
+                (args.isSet(expect4k) && frame.size() != QSize(3840, 2160))) {
+                qWarning() << "Unexpected decoded frame size:" << frame.size();
+                app.exit(4); return;
+            }
+            qInfo() << "Decoded native frame size:" << frame.size();
             QTimer::singleShot(130, &app, [&] {
                 player.pause();
                 QTimer::singleShot(250, &app, [&] {
