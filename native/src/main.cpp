@@ -194,6 +194,8 @@ int main(int argc, char **argv) {
                 const auto subtitleNames = lifecycle.subtitleLabels();
                 const auto details = lifecycle.videoDetails();
                 const bool names = audioNames.size() == 2 && subtitleNames.size() == 2 &&
+                                   audioNames.at(1).startsWith(QStringLiteral("\u97f3\u8f68 2")) &&
+                                   subtitleNames.at(1).startsWith(QStringLiteral("\u5b57\u5e55\u8f68 2")) &&
                                    audioNames.at(1).contains("Japanese") &&
                                    subtitleNames.at(1).contains("Japanese") &&
                                    details.contains("160");
