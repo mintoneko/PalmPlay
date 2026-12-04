@@ -24,6 +24,8 @@ ApplicationWindow {
     property bool uiAwake: true
     property string problem: ""
     property bool repeat: false
+    property real loopA: -1
+    property real loopB: -1
     property bool rememberPosition: initialResumeEnabled
     property double sleepDeadline: 0
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
@@ -51,6 +53,8 @@ ApplicationWindow {
     function playbackAt(i) {
         if (i < 0 || i >= queue.length) return
         current = i
+        loopA = -1
+        loopB = -1
         problem = ""
         enginePlayer.source = queue[i]
         enginePlayer.play()
@@ -80,6 +84,20 @@ ApplicationWindow {
             returnToMaximized = visibility === Window.Maximized
             showFullScreen()
         }
+    }
+    function markLoop() {
+        if (!enginePlayer.seekable) return
+        const here = enginePlayer.position
+        if (loopA < 0 || loopB >= 0) {
+            loopA = here
+            loopB = -1
+        } else if (here >= loopA + 350) {
+            loopB = here
+        } else {
+            problem = "B 点至少要比 A 点晚 0.35 秒。"
+            return
+        }
+        problem = ""
     }
     function setSleep(minutes) {
         sleepDeadline = minutes > 0 ? Date.now() + minutes * 60000 : 0
@@ -127,6 +145,10 @@ ApplicationWindow {
         target: enginePlayer
         function onErrorOccurred(error, errorString) {
             if (error !== MediaPlayer.NoError) app.problem = "无法播放：" + errorString
+        }
+        function onPositionChanged() {
+            if (app.loopB >= 0 && enginePlayer.position >= app.loopB &&
+                    enginePlayer.playbackState === MediaPlayer.PlayingState) enginePlayer.position = app.loopA
         }
         function onMediaStatusChanged() {
             if (enginePlayer.mediaStatus !== MediaPlayer.EndOfMedia) return
@@ -240,6 +262,12 @@ ApplicationWindow {
             x: Math.max(6, panel.width - implicitWidth); y: -implicitHeight - 4
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
             MenuItem { text: "断点续播"; checkable: true; checked: app.rememberPosition; onToggled: { app.rememberPosition = checked; lifecycle.resumeEnabled = checked } }
+            MenuItem {
+                text: app.loopB >= 0 ? "重设 A/B" : app.loopA >= 0 ? "设置 B 点" : "设置 A 点"
+                enabled: enginePlayer.seekable
+                onTriggered: app.markLoop()
+            }
+            MenuItem { text: "取消 A/B 循环"; enabled: app.loopA >= 0; onTriggered: { app.loopA = -1; app.loopB = -1 } }
             MenuItem { text: "单片循环"; checkable: true; checked: app.repeat; onToggled: app.repeat = checked }
             Menu {
                 title: app.sleepDeadline ? "定时暂停 · 已开启" : "定时暂停"
