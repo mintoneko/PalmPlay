@@ -1,0 +1,60 @@
+name: Qt Windows preview
+on:
+  push:
+    branches: [qt-native]
+    paths: ['native/**', '.github/workflows/qt-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qt-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: Compile and deploy
+        shell: pwsh
+        run: |
+          cmake -S native -B build-native -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build-native --config Release --parallel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist/PalmPlay | Out-Null
+          Copy-Item build-native/Release/PalmPlay.exe dist/PalmPlay/
+          windeployqt --release --no-translations --qmldir native/qml dist/PalmPlay/PalmPlay.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item native/README.md dist/PalmPlay/README.md
+      - name: Launch deployed app and decode real media
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:QT_QUICK_BACKEND = 'software'
+          $env:QT_MEDIA_BACKEND = 'ffmpeg'
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          $movie = (Resolve-Path ui/demo.mp4).Path
+          $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--smoke', ('"' + $movie + '"')) -PassThru -RedirectStandardError smoke.txt
+          if (-not $p.WaitForExit(45000)) { $p.Kill(); throw "Qt smoke timed out" }
+          Get-Content smoke.txt
+          if ($p.ExitCode -ne 0) { throw "Qt smoke failed with exit code $($p.ExitCode)" }
+      - name: Package validated ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/PalmPlay -DestinationPath PalmPlay-Qt-Windows-x64.zip
+          (Get-FileHash PalmPlay-Qt-Windows-x64.zip -Algorithm SHA256).Hash + '  PalmPlay-Qt-Windows-x64.zip' | Set-Content PalmPlay-Qt-Windows-x64.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PalmPlay-Qt-Windows-x64
+          path: |
+            PalmPlay-Qt-Windows-x64.zip
+            PalmPlay-Qt-Windows-x64.sha256
