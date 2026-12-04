@@ -39,7 +39,10 @@ ApplicationWindow {
     function wake() { uiAwake = true; fade.restart() }
     function format(ms) {
         const seconds = Math.floor(Math.max(0, ms) / 1000)
-        return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
+        const tail = String(seconds % 60).padStart(2, "0")
+        const minutes = Math.floor(seconds / 60)
+        if (minutes < 60) return minutes + ":" + tail
+        return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0") + ":" + tail
     }
     function toggle() {
         if (!hasMedia) { pick.open(); return }
