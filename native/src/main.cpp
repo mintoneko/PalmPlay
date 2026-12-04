@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.7");
+    app.setApplicationVersion("2.0.0-preview.8");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -144,7 +144,17 @@ int main(int argc, char **argv) {
         const bool passed = startupFiles.size() == 2 && count == 2 && current == 0
                             && player.source() == startupFiles.first().toUrl();
         const bool cameraControlReady = window->findChild<QObject *>("gestureSwitch") && !gestures.active();
-        if (!passed || !cameraControlReady) return 14;
+        const int originalWidth = window->property("width").toInt();
+        window->setProperty("width", 640);
+        const bool compactLayout = window->property("compact").toBool();
+        window->setProperty("width", originalWidth);
+        const auto *videoSurface = window->findChild<QObject *>("videoSurface");
+        const int originalFill = videoSurface ? videoSurface->property("fillMode").toInt() : -1;
+        window->setProperty("cropVideo", true);
+        const bool scaleChanged = videoSurface && originalFill != videoSurface->property("fillMode").toInt();
+        window->setProperty("cropVideo", false);
+        qInfo() << "Compact layout and aspect crop:" << compactLayout << scaleChanged;
+        if (!passed || !cameraControlReady || !compactLayout || !scaleChanged) return 14;
         const auto second = startupFiles.at(1);
         const auto first = startupFiles.at(0);
         bool queuePassed = QMetaObject::invokeMethod(window, "removeQueued", Q_ARG(QVariant, QVariant(1)));

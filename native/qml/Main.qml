@@ -218,6 +218,7 @@ ApplicationWindow {
     }
     VideoOutput {
         id: picture
+        objectName: "videoSurface"
         anchors.fill: parent
         clip: true
         fillMode: app.cropVideo ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
