@@ -314,6 +314,13 @@ ApplicationWindow {
                         engineAudio.muted = false
                     }
                 }
+                ToolButton {
+                    objectName: "gestureSwitch"
+                    text: gestureCamera.active ? "手势开" : "手势"
+                    Accessible.name: "切换摄像头手势"
+
+                    onClicked: gestureCamera.toggle()
+                }
                 ToolButton { text: "更多"; onClicked: options.open() }
                 ToolButton { text: "全屏"; onClicked: app.full() }
             }
