@@ -114,6 +114,12 @@ function decodeSubtitle(data){
 function timerDelay(minutes){
   return [5,15,30,60,90].includes(Number(minutes))?Number(minutes)*60000:0;
 }
-const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds,decodeSubtitle,timerDelay};
+// Keep the newest marked positions while avoiding duplicate near-identical entries.
+function addBookmark(entries,t){
+  if(!Number.isFinite(t)||t<0)return entries;
+  if(entries.some(v=>Math.abs(v-t)<.5))return entries;
+  return [...entries,t].slice(-25).sort((a,b)=>a-b);
+}
+const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds,decodeSubtitle,timerDelay,addBookmark};
 if(typeof module!=='undefined')module.exports=api;else root.PalmFeatures=api;
 })(globalThis);

@@ -83,3 +83,8 @@ test('startup mute and playlist auto advance are independently configurable',()=
   const changed=F.normalize({autoAdvance:false,muteOnStart:true});
   assert.equal(changed.autoAdvance,false);assert.equal(changed.muteOnStart,true);
 });
+test('bookmarks are sorted, deduplicated, and bounded',()=>{
+  assert.deepEqual(F.addBookmark([3,8],4),[3,4,8]);
+  assert.deepEqual(F.addBookmark([3,8],3.2),[3,8]);
+  assert.equal(F.addBookmark(Array.from({length:25},(_,i)=>i),30).length,25);
+});

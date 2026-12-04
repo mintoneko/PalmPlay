@@ -117,6 +117,18 @@ $('subtitleFile').onchange=async e=>{
 };
 for(const event of ['timeupdate','seeked'])media.addEventListener(event,showCaption);
 let queue=[],current=-1,repeat='off';
+function renderBookmarks(){
+  const list=$('bookmarkList');list.replaceChildren();const item=queue[current];
+  $('bookmarkAdd').disabled=!item||!duration();
+  (item?.marks||[]).forEach((t,index)=>{
+    const li=document.createElement('li'),jump=document.createElement('button'),remove=document.createElement('button');
+    jump.textContent=fmt(t);jump.onclick=()=>{setTime(t);$('bookmarkDialog').close();};
+    remove.textContent='移除';remove.setAttribute('aria-label','移除 '+fmt(t));remove.onclick=()=>{item.marks.splice(index,1);renderBookmarks();};
+    li.append(jump,remove);list.append(li);
+  });
+}
+$('bookmarkOpen').onclick=()=>{renderBookmarks();$('bookmarkDialog').showModal();};
+$('bookmarkAdd').onclick=()=>{const item=queue[current];if(item&&duration()){item.marks=F.addBookmark(item.marks||[],media.currentTime);renderBookmarks();}};
 function renderQueue(){
   const list=$('queueList');list.replaceChildren();
   $('queueOpen').textContent=queue.length?'播放列表 · '+queue.length:'播放列表';

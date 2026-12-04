@@ -31,3 +31,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.7
 
 - 加入自动播放下一项和启动静音两个独立开关
+
+## 1.0.8
+
+- 新增单个视频的时间书签，支持跳转、去重与移除
