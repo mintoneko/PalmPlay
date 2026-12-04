@@ -175,6 +175,27 @@ jobs:
           if (-not $p.WaitForExit(15000)) { $p.Kill(); Get-Content windows-shell.txt; throw "Windows window test timed out" }
           Get-Content windows-shell.txt
           if ($p.ExitCode -ne 0) { throw "Windows window test failed ($($p.ExitCode))" }
+      - name: Verify 150 percent Windows scaling and capture the compact window
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'windows'
+          $env:QT_QUICK_BACKEND = 'software'
+          $env:QT_SCALE_FACTOR = '1.5'
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
+          $clip = (Resolve-Path ui/demo.mp4).Path
+          $shot = Join-Path (Get-Location) "qt-windows-150.png"
+          $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--window-smoke', ('"' + $shot + '"'), ('"' + $clip + '"')) -PassThru -RedirectStandardError window-ui.txt
+          if (-not $p.WaitForExit(15000)) { $p.Kill(); Get-Content window-ui.txt -Tail 12; throw "Scaled window test timed out" }
+          Get-Content window-ui.txt -Tail 12
+          if ($p.ExitCode -ne 0 -or -not (Test-Path $shot)) { throw "Scaled window test failed ($($p.ExitCode))" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PalmPlay-Qt-Windows-UI-test
+          path: qt-windows-150.png
       - name: Package validated ZIP
         shell: pwsh
         run: |

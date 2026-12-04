@@ -384,6 +384,7 @@ ApplicationWindow {
                 }
                 ToolButton { text: "更多"; onClicked: options.open() }
                 ToolButton {
+                    objectName: "fullscreenButton"
                     text: app.isFullScreen ? "退出全屏" : "全屏"
                     onClicked: app.full()
                 }

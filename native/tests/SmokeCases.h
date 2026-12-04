@@ -23,6 +23,7 @@ public:
 
 private:
     QCommandLineParser &args;
+    QCommandLineOption screenshot{"window-smoke", "Capture a test window and verify scaled controls.", "output.png"};
     QCommandLineOption smoke{"smoke", "Validate a decoded frame, pause, and seek.", "file"};
     QCommandLineOption expect4k{"expect-4k", "Require native 3840x2160 decoded frames during smoke tests."};
     QCommandLineOption gestureSmoke{"gesture-smoke","Validate the offline model on a licensed test fixture.","image"};

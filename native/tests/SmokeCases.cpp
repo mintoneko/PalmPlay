@@ -9,12 +9,15 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QPainter>
+#include <QQuickWindow>
+#include <QQuickItem>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QVideoFrame>
 #include <QVideoSink>
 
 SmokeCases::SmokeCases(QCommandLineParser &parser) : args(parser) {
+    args.addOption(screenshot);
     args.addOption(smoke);
     args.addOption(expect4k);
     args.addOption(gestureSmoke);
@@ -29,7 +32,7 @@ SmokeCases::SmokeCases(QCommandLineParser &parser) : args(parser) {
 bool SmokeCases::enabled() const {
     return args.isSet(smoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke) ||
            args.isSet(repeatSmoke) || args.isSet(gestureSmoke) || args.isSet(subtitleSmoke) ||
-           args.isSet(historySmoke);
+           args.isSet(historySmoke) || args.isSet(screenshot);
 }
 
 std::optional<int> SmokeCases::early(QGuiApplication &app, CaptionTrack &captions) const {
@@ -83,6 +86,30 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
                                     PlaybackLifecycle &lifecycle, GestureCamera &gestures, CaptionTrack &captions,
                                     QObject *window, const QVariantList &startupFiles) const {
     QObject lifetime;
+    if (args.isSet(screenshot)) {
+        auto *quickWindow = qobject_cast<QQuickWindow *>(window);
+        if (!quickWindow || startupFiles.size() != 1) return 24;
+        quickWindow->resize(660, 410);
+        audio.setMuted(true);
+        QTimer::singleShot(900, &lifetime, [&] {
+            const auto fits = [&](const char *name) {
+                const auto *button = window->findChild<QQuickItem *>(name);
+                if (!button || !button->isVisible() || button->width() <= 0) return false;
+                const auto bounds = button->mapRectToScene(QRectF(0, 0, button->width(), button->height()));
+                return bounds.left() >= 0 && bounds.right() <= quickWindow->width() &&
+                       bounds.top() >= 0 && bounds.bottom() <= quickWindow->height();
+            };
+            const auto image = quickWindow->grabWindow();
+            const bool scaled = quickWindow->devicePixelRatio() >= 1.45 &&
+                                image.width() > quickWindow->width() && !image.isNull();
+            const bool buttons = fits("gestureSwitch") && fits("fullscreenButton");
+            const bool saved = scaled && buttons && image.save(args.value(screenshot));
+            qInfo() << "Windows UI scale and visible controls:" << quickWindow->devicePixelRatio()
+                    << quickWindow->size() << image.size() << buttons << saved;
+            app.exit(saved ? 0 : 25);
+        });
+        return app.exec();
+    }
     if (args.isSet(repeatSmoke))
         return playlistSmoke(app, player, audio, window, startupFiles);
 
@@ -182,7 +209,7 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
                     }
                     player.setPosition(950);
                     QTimer::singleShot(400, &lifetime, [&] {
-                                        const bool pass = qAbs(player.position() - 950) < 280;
+                        const bool pass = qAbs(player.position() - 950) < 280;
                         const bool markedA = QMetaObject::invokeMethod(window, "markLoop");
                         const bool a = window->property("loopA").toDouble() >= 600;
                         QMetaObject::invokeMethod(window, "setSleep",
