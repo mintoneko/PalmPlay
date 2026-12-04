@@ -200,7 +200,7 @@ jobs:
         with:
           if-no-files-found: ignore
           name: PalmPlay-Qt-Windows-UI-test
-          path: qt-windows-150.png
+          path: qt-windows-150.png*
       - name: Package validated ZIP
         shell: pwsh
         run: |

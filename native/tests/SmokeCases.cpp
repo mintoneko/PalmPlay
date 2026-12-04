@@ -122,7 +122,23 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
             const bool saved = !image.isNull() && image.save(args.value(screenshot));
             qInfo() << "Windows UI scale and visible controls:" << quickWindow->devicePixelRatio()
                     << quickWindow->size() << image.size() << buttons << saved << "nonblank video:" << pictureVisible;
-            app.exit(scaled && buttons && pictureVisible && saved ? 0 : 25);
+            auto *menu = window->findChild<QObject *>("playbackOptions");
+            if (!scaled || !buttons || !pictureVisible || !saved || !menu ||
+                !QMetaObject::invokeMethod(menu, "open")) {
+                app.exit(25);
+                return;
+            }
+            QTimer::singleShot(300, &lifetime, [&, menu] {
+                auto *content = qobject_cast<QQuickItem *>(menu->property("contentItem").value<QObject *>());
+                if (!content || !content->isVisible()) { app.exit(26); return; }
+                const auto bounds = content->mapRectToScene(QRectF(0, 0, content->width(), content->height()));
+                const bool menuFits = menu->property("count").toInt() == 7 && bounds.left() >= 0 &&
+                    bounds.top() >= 0 && bounds.bottom() <= quickWindow->height() &&
+                    bounds.right() <= quickWindow->width();
+                qInfo() << "Compact settings menu:" << bounds << menu->property("count") << menuFits;
+                if (menuFits) quickWindow->grabWindow().save(args.value(screenshot) + ".menu.png");
+                app.exit(menuFits ? 0 : 27);
+            });
         });
         return app.exec();
     }

@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.13");
+    app.setApplicationVersion("2.0.0-preview.14");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
