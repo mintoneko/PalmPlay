@@ -85,6 +85,31 @@ ApplicationWindow {
         queue = [queue[current]]
         current = 0
     }
+    function loadExternalCaption(url) {
+        if (!hasMedia) {
+            problem = "请先打开视频，再拖入字幕。"
+        } else if (localCaptions.load(url)) {
+            enginePlayer.activeSubtitleTrack = -1
+            localCaptions.update(enginePlayer.position)
+            problem = ""
+        } else {
+            problem = "无法读取字幕。请试试 UTF-8 的 SRT 或 VTT。"
+        }
+    }
+    function acceptFiles(files) {
+        const movies = []
+        const subs = []
+        for (let file of files) {
+            const url = String(file)
+            if (!url.startsWith("file:")) continue
+            if (/\.(srt|vtt)$/i.test(url)) subs.push(file)
+            else movies.push(file)
+        }
+        if (movies.length) addFiles(movies)
+        if (subs.length === 1 && movies.length <= 1) loadExternalCaption(subs[0])
+        else if (subs.length) problem = "请把一份字幕拖到对应的视频上。"
+        return movies.length > 0 || subs.length > 0
+    }
     function leaveFullscreen() {
         if (returnToMaximized) showMaximized()
         else showNormal()
@@ -142,13 +167,7 @@ ApplicationWindow {
         id: subtitles
         title: "加载本地字幕"
         nameFilters: ["字幕 (*.srt *.vtt)"]
-        onAccepted: {
-            if (localCaptions.load(selectedFile)) {
-                enginePlayer.activeSubtitleTrack = -1
-                localCaptions.update(enginePlayer.position)
-                app.problem = ""
-            } else app.problem = "无法读取字幕。请试试 UTF-8 的 SRT 或 VTT。"
-        }
+        onAccepted: app.loadExternalCaption(selectedFile)
     }
     Shortcut { sequence: StandardKey.Open; onActivated: pick.open() }
     Shortcut { sequence: "Space"; onActivated: app.toggle() }
@@ -183,7 +202,7 @@ ApplicationWindow {
         fillMode: VideoOutput.PreserveAspectFit
         Component.onCompleted: enginePlayer.videoOutput = picture
     }
-    DropArea { anchors.fill: parent; onDropped: function(drop) { if (drop.hasUrls) { app.addFiles(drop.urls); drop.acceptProposedAction() } } }
+    DropArea { anchors.fill: parent; onDropped: function(drop) { if (drop.hasUrls && app.acceptFiles(drop.urls)) drop.acceptProposedAction() } }
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
