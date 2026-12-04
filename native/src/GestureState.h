@@ -23,7 +23,8 @@ public:
     void reset() { *this = GestureState{}; }
 
     Result update(const std::optional<Pose> &sample, Time now, int holdMs) {
-        if (lastSample_ >= 0 && now - lastSample_ > 850) clearPose();
+        // A gap cannot count as continuous evidence of holding a hand pose.
+        if (lastSample_ >= 0 && now - lastSample_ > 350) clearPose();
         lastSample_ = now;
         if (!sample) {
             if (++missing_ >= 2) clearPose();

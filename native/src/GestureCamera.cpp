@@ -113,7 +113,10 @@ void GestureCamera::consume(const QVideoFrame &frame){
             busy_=false;
             if(generation!=generation_||!active_)return;
             if(!ready){stop();message(QStringLiteral("本地手势模型不可用"));return;}
-            apply(pose,now);
+            // Never act on an old pose after a CPU stall or long model startup.
+            const auto delivered = clock_.elapsed();
+            if (delivered - now > 350) apply(std::nullopt, delivered);
+            else apply(pose, now);
         },Qt::QueuedConnection);
     },Qt::QueuedConnection);
 }
