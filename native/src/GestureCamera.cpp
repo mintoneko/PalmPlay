@@ -4,12 +4,14 @@
 #include <QCoreApplication>
 #include <QMediaDevices>
 #include <QVideoFrame>
+#include <QSettings>
 #include <algorithm>
 #include <cmath>
 
 GestureCamera::GestureCamera(QMediaPlayer &player,QAudioOutput &audio,QObject *parent)
     : QObject(parent),player_(player),audio_(audio) {
     clock_.start();
+    setHoldMs(QSettings().value("gestures/hold",550).toInt());
     session_.setVideoSink(&sink_);
     connect(&sink_,&QVideoSink::videoFrameChanged,this,&GestureCamera::consume);
 }
@@ -19,6 +21,14 @@ GestureCamera::~GestureCamera(){
         QMetaObject::invokeMethod(worker_,[this]{model_.reset();},Qt::BlockingQueuedConnection);
         workerThread_.quit();workerThread_.wait();
     }
+}
+void GestureCamera::setHoldMs(int value) {
+    if(value!=350&&value!=550&&value!=850)value=550;
+    if(holdMs_==value)return;
+    holdMs_=value;
+    palmStart_=-1;
+    QSettings().setValue("gestures/hold",holdMs_);
+    emit changed();
 }
 void GestureCamera::message(const QString &value){
     if (status_!=value){status_=value;emit changed();}
@@ -142,7 +152,7 @@ void GestureCamera::apply(const std::optional<Pose>& value,qint64 now){
     pinchStart_=-1;
     if(!p.palm){latched_=false;palmStart_=-1;message(QStringLiteral("摄像头开启 · 等待手势"));return;}
     if(palmStart_<0)palmStart_=now;
-    if(!latched_&&now-palmStart_>=550&&now-lastToggle_>=950){
+    if(!latched_&&now-palmStart_>=holdMs_&&now-lastToggle_>=950){
         latched_=true;lastToggle_=now;
         if(!player_.source().isEmpty()){
             if(player_.playbackState()==QMediaPlayer::PlayingState)player_.pause();else player_.play();

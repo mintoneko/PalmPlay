@@ -276,6 +276,12 @@ ApplicationWindow {
                 MenuItem { text: "30 分钟"; onTriggered: app.setSleep(30) }
                 MenuItem { text: "60 分钟"; onTriggered: app.setSleep(60) }
             }
+            Menu {
+                title: "张掌响应"
+                MenuItem { text: "快 · 0.35 秒"; checkable: true; checked: gestureCamera.holdMs === 350; onTriggered: gestureCamera.holdMs = 350 }
+                MenuItem { text: "标准 · 0.55 秒"; checkable: true; checked: gestureCamera.holdMs === 550; onTriggered: gestureCamera.holdMs = 550 }
+                MenuItem { text: "稳 · 0.85 秒"; checkable: true; checked: gestureCamera.holdMs === 850; onTriggered: gestureCamera.holdMs = 850 }
+            }
             MenuItem { text: "原速"; onTriggered: enginePlayer.playbackRate = 1 }
             MenuItem { text: "1.25 倍速"; onTriggered: enginePlayer.playbackRate = 1.25 }
             MenuItem { text: "1.5 倍速"; onTriggered: enginePlayer.playbackRate = 1.5 }

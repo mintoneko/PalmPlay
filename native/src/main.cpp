@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.4");
+    app.setApplicationVersion("2.0.0-preview.5");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -114,7 +114,7 @@ int main(int argc, char **argv) {
     engine.rootContext()->setContextProperty("engineAudio", &audio);
     engine.rootContext()->setContextProperty("lifecycle", &lifecycle);
     QTimer savePeriod;
-    savePeriod.setInterval(2500);
+    savePeriod.setInterval(8000);
     QObject::connect(&savePeriod,&QTimer::timeout,&app,[&] {
         if (player.playbackState()==QMediaPlayer::PlayingState) savePosition();
     });
@@ -156,9 +156,18 @@ int main(int argc, char **argv) {
                     }
                     player.setPosition(950);
                     QTimer::singleShot(400, &app, [&] {
+                        auto *window = engine.rootObjects().first();
                         const bool pass = qAbs(player.position() - 950) < 280;
-                        qInfo() << "Decoded first frame, paused and seeked:" << pass;
-                        app.exit(pass ? 0 : 6);
+                        const bool markedA = QMetaObject::invokeMethod(window, "markLoop");
+                        const bool a = window->property("loopA").toDouble() >= 600;
+                        QMetaObject::invokeMethod(window, "setSleep",
+                                                  Q_ARG(QVariant, QVariant(15)));
+                        const bool armed = window->property("sleepDeadline").toDouble() > QDateTime::currentMSecsSinceEpoch();
+                        QMetaObject::invokeMethod(window, "setSleep",
+                                                  Q_ARG(QVariant, QVariant(0)));
+                        const bool canceled = window->property("sleepDeadline").toDouble() == 0;
+                        qInfo() << "First frame, pause, seek, loop mark and sleep controls:" << pass << markedA << a << armed << canceled;
+                        app.exit(pass && markedA && a && armed && canceled ? 0 : 6);
                     });
                 });
             });

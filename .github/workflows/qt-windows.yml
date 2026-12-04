@@ -89,6 +89,26 @@ jobs:
           if (-not $p.WaitForExit(15000)) { $p.Kill(); throw "Subtitle smoke timed out" }
           Get-Content subtitle.txt
           if ($p.ExitCode -ne 0) { throw "Subtitle smoke failed with exit code $($p.ExitCode)" }
+      - name: Validate shell-open playlist and resume privacy
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:QT_QUICK_BACKEND = 'software'
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          $exe = (Resolve-Path dist/PalmPlay/PalmPlay.exe).Path
+          $one = (Resolve-Path ui/demo.mp4).Path
+          $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
+          $cases = @(
+            @{ name = 'history'; argv = @('--history-smoke') },
+            @{ name = 'launch'; argv = @('--launch-smoke', ('"' + $one + '"'), ('"' + $two + '"')) }
+          )
+          foreach ($case in $cases) {
+            $p = Start-Process -FilePath $exe -ArgumentList $case.argv -PassThru -RedirectStandardError ($case.name + '.txt')
+            if (-not $p.WaitForExit(15000)) { $p.Kill(); throw "$($case.name) timed out" }
+            Get-Content ($case.name + '.txt')
+            if ($p.ExitCode -ne 0) { throw "$($case.name) failed ($($p.ExitCode))" }
+          }
       - name: Package validated ZIP
         shell: pwsh
         run: |
