@@ -66,6 +66,15 @@ ApplicationWindow {
     }
     function playbackAt(i) {
         if (i < 0 || i >= queue.length) return
+        if (i === current && hasMedia) {
+            if (enginePlayer.mediaStatus !== MediaPlayer.InvalidMedia) {
+                enginePlayer.play()
+                wake()
+                return
+            }
+            // Retry a file that may have been restored or replaced.
+            enginePlayer.source = ""
+        }
         lifecycle.capture()
         current = i
         loopA = -1
@@ -420,13 +429,17 @@ ApplicationWindow {
             }
             MenuItem { text: "加载本地字幕"; enabled: app.hasMedia; onTriggered: subtitles.open() }
             Menu {
-                title: "外挂字幕同步"
+                title: localCaptions.label.length ? "外挂字幕同步 · " + localCaptions.label.slice(0, 32) : "外挂字幕同步"
                 enabled: localCaptions.label.length > 0
                 MenuItem { text: "提前 0.5 秒"; onTriggered: localCaptions.delay -= 500 }
                 MenuItem { text: "延后 0.5 秒"; onTriggered: localCaptions.delay += 500 }
                 MenuItem { text: "归零（当前 " + (localCaptions.delay/1000).toFixed(1) + " 秒）"; onTriggered: localCaptions.delay = 0 }
             }
-            MenuItem { text: "关闭字幕"; onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = -1 } }
+            MenuItem {
+                text: "关闭字幕"
+                enabled: localCaptions.label.length > 0 || enginePlayer.activeSubtitleTrack >= 0
+                onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = -1 }
+            }
             Menu {
                 id: audioMenu
                 title: "音轨"
