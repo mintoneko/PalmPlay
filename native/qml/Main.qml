@@ -24,6 +24,7 @@ ApplicationWindow {
     property bool uiAwake: true
     property string problem: ""
     property bool repeat: false
+    property double sleepDeadline: 0
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
     onVisibilityChanged: if (app.visibility === Window.Minimized) gestureCamera.stop()
@@ -79,6 +80,18 @@ ApplicationWindow {
             showFullScreen()
         }
     }
+    function setSleep(minutes) {
+        sleepDeadline = minutes > 0 ? Date.now() + minutes * 60000 : 0
+        if (sleepDeadline) sleepCheck.restart()
+        else sleepCheck.stop()
+    }
+    function checkSleep() {
+        if (sleepDeadline && Date.now() >= sleepDeadline) {
+            setSleep(0)
+            enginePlayer.pause()
+        }
+    }
+    Timer { id: sleepCheck; interval: 750; repeat: true; onTriggered: app.checkSleep() }
     Timer { id: fade; interval: 2600; onTriggered: app.uiAwake = false }
     FileDialog {
         id: pick
@@ -226,6 +239,13 @@ ApplicationWindow {
             x: Math.max(6, panel.width - implicitWidth); y: -implicitHeight - 4
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
             MenuItem { text: "单片循环"; checkable: true; checked: app.repeat; onToggled: app.repeat = checked }
+            Menu {
+                title: app.sleepDeadline ? "定时暂停 · 已开启" : "定时暂停"
+                MenuItem { text: "取消"; onTriggered: app.setSleep(0) }
+                MenuItem { text: "15 分钟"; onTriggered: app.setSleep(15) }
+                MenuItem { text: "30 分钟"; onTriggered: app.setSleep(30) }
+                MenuItem { text: "60 分钟"; onTriggered: app.setSleep(60) }
+            }
             MenuItem { text: "原速"; onTriggered: enginePlayer.playbackRate = 1 }
             MenuItem { text: "1.25 倍速"; onTriggered: enginePlayer.playbackRate = 1.25 }
             MenuItem { text: "1.5 倍速"; onTriggered: enginePlayer.playbackRate = 1.5 }
