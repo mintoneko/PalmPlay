@@ -11,7 +11,7 @@ ApplicationWindow {
     width: 1160; height: 690
     minimumWidth: 640; minimumHeight: 390
     visible: true
-    title: "PalmPlay · Qt"
+    title: hasMedia ? app.fileLabel(enginePlayer.source) + " · PalmPlay" : "PalmPlay · Qt"
     color: "#080a11"
     Material.theme: Material.Dark
     Material.accent: "#bdaeff"
@@ -30,6 +30,12 @@ ApplicationWindow {
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
     onVisibilityChanged: if (app.visibility === Window.Minimized) gestureCamera.stop()
+    function fileLabel(url) {
+        const encoded = String(url).split("/").pop()
+        // Keep filesystem names plain and tolerate a backend returning an unescaped percent.
+        try { return decodeURIComponent(encoded) }
+        catch (error) { return encoded }
+    }
     function wake() { uiAwake = true; fade.restart() }
     function format(ms) {
         const seconds = Math.floor(Math.max(0, ms) / 1000)
@@ -397,7 +403,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         highlighted: entry.index === app.current
                         contentItem: Label {
-                            text: decodeURIComponent(entry.modelData.split("/").pop())
+                            text: app.fileLabel(entry.modelData)
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
