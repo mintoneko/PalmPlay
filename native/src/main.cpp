@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.6");
+    app.setApplicationVersion("2.0.0-preview.7");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -143,7 +143,8 @@ int main(int argc, char **argv) {
         const auto current = window->property("current").toInt();
         const bool passed = startupFiles.size() == 2 && count == 2 && current == 0
                             && player.source() == startupFiles.first().toUrl();
-        if (!passed) return 14;
+        const bool cameraControlReady = window->findChild<QObject *>("gestureSwitch") && !gestures.active();
+        if (!passed || !cameraControlReady) return 14;
         const auto second = startupFiles.at(1);
         const auto first = startupFiles.at(0);
         bool queuePassed = QMetaObject::invokeMethod(window, "removeQueued", Q_ARG(QVariant, QVariant(1)));
@@ -166,7 +167,7 @@ int main(int argc, char **argv) {
                             && player.source() == second.toUrl() && window->property("itemCount").toInt() == 1;
         }
         qInfo() << "Shell open, noninterrupting playlist edits and dropped subtitles:"
-                << passed << queuePassed << captionPassed;
+                << passed << queuePassed << captionPassed << "camera off with switch:" << cameraControlReady;
         return passed && queuePassed && captionPassed ? 0 : 14;
     }
     bool checked = false;

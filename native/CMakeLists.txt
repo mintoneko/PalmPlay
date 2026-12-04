@@ -8,3 +8,9 @@ qt_add_executable(PalmPlay WIN32 src/main.cpp src/GestureCamera.cpp src/GestureC
 qt_add_resources(PalmPlay palm_qml PREFIX "/" FILES qml/Main.qml)
 target_link_libraries(PalmPlay PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia)
 target_include_directories(PalmPlay PRIVATE vendor/include)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(palmplay_gesture_state_test tests/gesture-state.cpp)
+    add_test(NAME gesture_state COMMAND palmplay_gesture_state_test)
+endif()
