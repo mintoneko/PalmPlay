@@ -110,10 +110,19 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
             const bool gesture = fits("gestureSwitch");
             const bool fullscreen = fits("fullscreenButton");
             const bool buttons = gesture && fullscreen;
+            // Sample the video region, not the bright control overlay. A decoded
+            // frame alone is insufficient if the scene graph renders it black.
+            int brightSamples = 0;
+            for (int y = image.height() / 5; y < image.height() * 3 / 5; y += 5) {
+                for (int x = image.width() / 10; x < image.width() * 9 / 10; x += 5) {
+                    if (qGray(image.pixel(x, y)) > 55) ++brightSamples;
+                }
+            }
+            const bool pictureVisible = brightSamples >= 25;
             const bool saved = !image.isNull() && image.save(args.value(screenshot));
             qInfo() << "Windows UI scale and visible controls:" << quickWindow->devicePixelRatio()
-                    << quickWindow->size() << image.size() << buttons << saved;
-            app.exit(scaled && buttons && saved ? 0 : 25);
+                    << quickWindow->size() << image.size() << buttons << saved << "nonblank video:" << pictureVisible;
+            app.exit(scaled && buttons && pictureVisible && saved ? 0 : 25);
         });
         return app.exec();
     }

@@ -179,7 +179,8 @@ jobs:
         shell: pwsh
         run: |
           $env:QT_QPA_PLATFORM = 'windows'
-          $env:QT_QUICK_BACKEND = 'software'
+          $env:QSG_RHI_BACKEND = 'd3d11'
+          $env:QSG_RHI_PREFER_SOFTWARE_RENDERER = '1'
           $env:QT_SCALE_FACTOR = '1.5'
           $env:QT_FFMPEG_DECODING_HW_DEVICE_TYPES = ','
           $env:QT_FORCE_STDERR_LOGGING = '1'
