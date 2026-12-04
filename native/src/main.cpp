@@ -144,10 +144,13 @@ int main(int argc, char **argv) {
         const bool passed = startupFiles.size() == 2 && count == 2 && current == 0
                             && player.source() == startupFiles.first().toUrl();
         const bool cameraControlReady = window->findChild<QObject *>("gestureSwitch") && !gestures.active();
-        const int originalWidth = window->property("width").toInt();
-        window->setProperty("width", 640);
-        const bool compactLayout = window->property("compact").toBool();
-        window->setProperty("width", originalWidth);
+        // Verify the breakpoint without relying on window-manager resize events in CI.
+        QVariant narrow, wide;
+        const bool compactLayout =
+            QMetaObject::invokeMethod(window, "compactAt", Q_RETURN_ARG(QVariant, narrow),
+                                      Q_ARG(QVariant, QVariant(640))) && narrow.toBool() &&
+            QMetaObject::invokeMethod(window, "compactAt", Q_RETURN_ARG(QVariant, wide),
+                                      Q_ARG(QVariant, QVariant(1160))) && !wide.toBool();
         const auto *videoSurface = window->findChild<QObject *>("videoSurface");
         const int originalFill = videoSurface ? videoSurface->property("fillMode").toInt() : -1;
         window->setProperty("cropVideo", true);

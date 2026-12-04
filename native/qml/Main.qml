@@ -22,7 +22,7 @@ ApplicationWindow {
     property bool showList: false
     property bool returnToMaximized: false
     readonly property bool isFullScreen: visibility === Window.FullScreen
-    readonly property bool compact: width < 760
+    readonly property bool compact: compactAt(width)
     property bool uiAwake: true
     property string problem: ""
     property bool repeat: false
@@ -34,6 +34,7 @@ ApplicationWindow {
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
     onVisibilityChanged: if (app.visibility === Window.Minimized) gestureCamera.stop()
+    function compactAt(logicalWidth) { return logicalWidth < 760 }
     function fileLabel(url) {
         const encoded = String(url).split("/").pop()
         // Keep filesystem names plain and tolerate a backend returning an unescaped percent.
