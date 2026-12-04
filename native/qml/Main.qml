@@ -32,10 +32,11 @@ ApplicationWindow {
     property bool keepControlsVisible: false
     // Keep settings reachable even when the Windows work area is short.
     component OptionMenu: Menu {
+        required property var hostWindow
         popupType: Popup.Item
-        cascade: !app.compact
-        width: Math.min(300, app.width - 24)
-        height: Math.min(implicitHeight, app.height - 24)
+        cascade: !hostWindow.compact
+        width: Math.min(300, hostWindow.width - 24)
+        height: Math.min(implicitHeight, hostWindow.height - 24)
         margins: 8
     }
     property real loopA: -1
@@ -414,11 +415,13 @@ ApplicationWindow {
             }
         }
         OptionMenu {
+            hostWindow: app
             id: options
             objectName: "playbackOptions"
             x: Math.max(0, panel.width - width)
             y: -height - 4
             OptionMenu {
+                hostWindow: app
                 title: "播放"
                 objectName: "transportOptions"
                 MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
@@ -445,6 +448,7 @@ ApplicationWindow {
                 }
                 MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }
                 OptionMenu {
+                    hostWindow: app
                     title: "循环"
                     MenuItem {
                         text: app.loopB >= 0 ? "重设 A/B" : app.loopA >= 0 ? "设置 B 点" : "设置 A 点"
@@ -456,6 +460,7 @@ ApplicationWindow {
                 }
             }
             OptionMenu {
+                hostWindow: app
                 title: "画面"
                 objectName: "pictureOptions"
                 MenuItem {
@@ -488,6 +493,7 @@ ApplicationWindow {
                 }
             }
             OptionMenu {
+                hostWindow: app
                 id: speedMenu
                 title: "倍速 · " + enginePlayer.playbackRate + "×"
                 Instantiator {
@@ -504,9 +510,11 @@ ApplicationWindow {
                 }
             }
             OptionMenu {
+                hostWindow: app
                 title: "字幕"
                 MenuItem { text: "加载本地字幕"; enabled: app.hasMedia; onTriggered: subtitles.open() }
                 OptionMenu {
+                    hostWindow: app
                     id: embeddedMenu
                     title: "内嵌字幕"
                     enabled: enginePlayer.subtitleTracks.length > 0
@@ -525,6 +533,7 @@ ApplicationWindow {
                     }
                 }
                 OptionMenu {
+                    hostWindow: app
                     title: localCaptions.label.length ? "外挂字幕同步 · " + localCaptions.label.slice(0, 32) : "外挂字幕同步"
                     enabled: localCaptions.label.length > 0
                     MenuItem { text: "提前 0.5 秒"; onTriggered: localCaptions.delay -= 500 }
@@ -538,6 +547,7 @@ ApplicationWindow {
                 }
             }
             OptionMenu {
+                hostWindow: app
                 id: audioMenu
                 title: "音轨"
                 enabled: lifecycle.audioLabels.length > 0
@@ -562,12 +572,14 @@ ApplicationWindow {
                 }
             }
             OptionMenu {
+                hostWindow: app
                 title: "张掌响应"
                 MenuItem { text: "快 · 0.35 秒"; checkable: true; checked: gestureCamera.holdMs === 350; onTriggered: gestureCamera.holdMs = 350 }
                 MenuItem { text: "标准 · 0.55 秒"; checkable: true; checked: gestureCamera.holdMs === 550; onTriggered: gestureCamera.holdMs = 550 }
                 MenuItem { text: "稳 · 0.85 秒"; checkable: true; checked: gestureCamera.holdMs === 850; onTriggered: gestureCamera.holdMs = 850 }
             }
             OptionMenu {
+                hostWindow: app
                 title: app.sleepDeadline ? "定时暂停 · " + app.format(app.sleepRemaining) : "定时暂停"
                 MenuItem { text: "取消"; onTriggered: app.setSleep(0) }
                 MenuItem { text: "15 分钟"; onTriggered: app.setSleep(15) }
