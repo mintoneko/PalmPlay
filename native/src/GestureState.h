@@ -40,6 +40,10 @@ public:
         lostSince_ = -1;
         missing_ = 0;
         const auto &pose = *sample;
+        if (!std::isfinite(pose.pinch) || !std::isfinite(pose.x) || !std::isfinite(pose.y)) {
+            clearPose();
+            return {Phase::Waiting};
+        }
         if (dragging_) {
             if (pose.pinch > .52f) {
                 dragging_ = false;
