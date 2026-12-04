@@ -2,13 +2,31 @@
 #include "ResumeStore.h"
 #include <QMediaPlayer>
 #include <QObject>
+#include <QStringList>
 
 class PlaybackLifecycle final : public QObject {
     Q_OBJECT
+    Q_PROPERTY(QStringList audioLabels READ audioLabels NOTIFY tracksChanged)
+    Q_PROPERTY(QStringList subtitleLabels READ subtitleLabels NOTIFY tracksChanged)
+    Q_PROPERTY(QString videoDetails READ videoDetails NOTIFY videoDetailsChanged)
     Q_PROPERTY(bool resumeEnabled READ resumeEnabled WRITE setResumeEnabled NOTIFY resumeEnabledChanged)
 public:
     PlaybackLifecycle(QMediaPlayer &player, ResumeStore &history, QObject *parent=nullptr)
-        : QObject(parent), player_(player), history_(history) {}
+        : QObject(parent), player_(player), history_(history) {
+        connect(&player_, &QMediaPlayer::tracksChanged, this, &PlaybackLifecycle::tracksChanged);
+        connect(&player_, &QMediaPlayer::metaDataChanged, this, &PlaybackLifecycle::videoDetailsChanged);
+    }
+    QStringList audioLabels() const { return labels(player_.audioTracks(), QStringLiteral("音轨")); }
+    QStringList subtitleLabels() const { return labels(player_.subtitleTracks(), QStringLiteral("字幕轨")); }
+    QString videoDetails() const {
+        const auto metadata = player_.metaData();
+        QStringList parts;
+        const auto size = metadata.value(QMediaMetaData::Resolution).toSize();
+        if (!size.isEmpty()) parts.append(QStringLiteral("%1 × %2").arg(size.width()).arg(size.height()));
+        const auto codec = metadata.stringValue(QMediaMetaData::VideoCodec).trimmed();
+        if (!codec.isEmpty()) parts.append(codec);
+        return parts.join(QStringLiteral(" · "));
+    }
     bool resumeEnabled() const { return history_.enabled(); }
     void setResumeEnabled(bool enabled) {
         if (history_.enabled() == enabled) return;
@@ -20,7 +38,25 @@ public:
     }
 signals:
     void resumeEnabledChanged();
+    void tracksChanged();
+    void videoDetailsChanged();
 private:
+    static QStringList labels(const QList<QMediaMetaData> &tracks, const QString &prefix) {
+        QStringList names;
+        for (qsizetype i = 0; i < tracks.size(); ++i) {
+            const auto &metadata = tracks.at(i);
+            // Preserve track identity even when tags are missing or duplicated.
+            QStringList parts{QStringLiteral("%1 %2").arg(prefix).arg(i + 1)};
+            const auto title = metadata.stringValue(QMediaMetaData::Title).simplified().left(64);
+            const auto language = metadata.stringValue(QMediaMetaData::Language).simplified().left(24);
+            if (!title.isEmpty()) parts.append(title);
+            if (!language.isEmpty() && language.compare(title, Qt::CaseInsensitive) != 0)
+                parts.append(language);
+            names.append(parts.join(QStringLiteral(" · ")));
+        }
+        return names;
+    }
+
     QMediaPlayer &player_;
     ResumeStore &history_;
 };

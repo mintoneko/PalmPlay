@@ -373,6 +373,12 @@ ApplicationWindow {
                 enabled: enginePlayer.seekable
                 onTriggered: app.seek(enginePlayer.position + 10000)
             }
+            MenuItem {
+                text: "画面： " + lifecycle.videoDetails
+                visible: lifecycle.videoDetails.length > 0
+                height: visible ? implicitHeight : 0
+                enabled: false
+            }
             MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
             MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }
@@ -424,17 +430,24 @@ ApplicationWindow {
             Menu {
                 id: audioMenu
                 title: "音轨"
-                enabled: enginePlayer.audioTracks.length > 0
+                enabled: lifecycle.audioLabels.length > 0
+                MenuItem {
+                    text: "关闭音轨"
+                    checkable: true
+                    checked: enginePlayer.activeAudioTrack < 0
+                    onTriggered: enginePlayer.activeAudioTrack = -1
+                }
                 Instantiator {
-                    model: enginePlayer.audioTracks.length
+                    model: lifecycle.audioLabels
                     delegate: MenuItem {
                         required property int index
-                        text: "音轨 " + (index+1)
+                        required property string modelData
+                        text: modelData
                         checkable: true
                         checked: enginePlayer.activeAudioTrack === index
                         onTriggered: enginePlayer.activeAudioTrack = index
                     }
-                    onObjectAdded: (index, item) => audioMenu.insertItem(index, item)
+                    onObjectAdded: (index, item) => audioMenu.insertItem(index + 1, item)
                     onObjectRemoved: (index, item) => audioMenu.removeItem(item)
                 }
             }
@@ -443,10 +456,11 @@ ApplicationWindow {
                 title: "内嵌字幕"
                 enabled: enginePlayer.subtitleTracks.length > 0
                 Instantiator {
-                    model: enginePlayer.subtitleTracks.length
+                    model: lifecycle.subtitleLabels
                     delegate: MenuItem {
                         required property int index
-                        text: "字幕轨 " + (index+1)
+                        required property string modelData
+                        text: modelData
                         checkable: true
                         checked: enginePlayer.activeSubtitleTrack === index
                         onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = index }
