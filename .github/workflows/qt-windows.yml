@@ -50,6 +50,9 @@ jobs:
           $env:QT_MEDIA_BACKEND = 'ffmpeg'
           $env:QT_FORCE_STDERR_LOGGING = '1'
           $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
           foreach ($media in @('ui/demo.mp4','native/tests/codec-hevc.mkv','native/tests/codec-vp9.webm')) {
             $movie = (Resolve-Path $media).Path
             $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--smoke', ('"' + $movie + '"')) -PassThru -RedirectStandardError smoke.txt
@@ -73,6 +76,9 @@ jobs:
           $env:QT_QPA_PLATFORM = 'offscreen'
           $env:QT_FORCE_STDERR_LOGGING = '1'
           $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
           Invoke-WebRequest "https://storage.googleapis.com/mediapipe-assets/right_hands.jpg" -OutFile runner-fixture.jpg
           $fixture = (Resolve-Path runner-fixture.jpg).Path
           $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--gesture-smoke', ('"' + $fixture + '"')) -PassThru -RedirectStandardError gesture.txt
@@ -85,6 +91,9 @@ jobs:
           $env:QT_QPA_PLATFORM = 'offscreen'
           $env:QT_FORCE_STDERR_LOGGING = '1'
           $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
           $subtitle = (Resolve-Path native/tests/demo.srt).Path
           $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--subtitle-smoke', ('"' + $subtitle + '"')) -PassThru -RedirectStandardError subtitle.txt
           if (-not $p.WaitForExit(15000)) { $p.Kill(); throw "Subtitle smoke timed out" }
@@ -97,6 +106,9 @@ jobs:
           $env:QT_QUICK_BACKEND = 'software'
           $env:QT_FORCE_STDERR_LOGGING = '1'
           $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
           $exe = (Resolve-Path dist/PalmPlay/PalmPlay.exe).Path
           $one = (Resolve-Path ui/demo.mp4).Path
           $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
