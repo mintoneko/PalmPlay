@@ -277,7 +277,7 @@ ApplicationWindow {
             anchors.fill: parent; anchors.margins: 7; spacing: 0
             RowLayout {
                 Layout.fillWidth: true
-                Label { text: app.format(seekBar.pressed ? seekBar.value : enginePlayer.position); Layout.preferredWidth: 42 }
+                Label { text: app.format(seekBar.pressed ? seekBar.value : enginePlayer.position); Layout.preferredWidth: implicitWidth + 4 }
                 Slider {
                     id: seekBar
                     Layout.fillWidth: true
@@ -300,7 +300,7 @@ ApplicationWindow {
                     }
                     Accessible.name: "播放进度"
                 }
-                Label { text: app.format(enginePlayer.duration); Layout.preferredWidth: 42 }
+                Label { text: app.format(enginePlayer.duration); Layout.preferredWidth: implicitWidth + 4 }
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 4
