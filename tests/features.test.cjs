@@ -69,3 +69,8 @@ test('theater mode is disabled by default and requires a real boolean',()=>{
   assert.equal(F.normalize({theater:'false'}).theater,false);
   assert.equal(F.normalize({theater:true}).theater,true);
 });
+test('subtitle decoding works with UTF-8, UTF-16 and older Chinese bytes',()=>{
+  assert.equal(F.decodeSubtitle(Buffer.from('中文')),'中文');
+  assert.equal(F.decodeSubtitle(Buffer.concat([Buffer.from([255,254]),Buffer.from('中文','utf16le')])),'中文');
+  assert.equal(F.decodeSubtitle(Buffer.from([0xd6,0xd0,0xce,0xc4])),'中文');
+});

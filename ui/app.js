@@ -92,8 +92,7 @@ $('subtitleFile').onchange=async e=>{
   const key=++subtitleSequence;
   try{
     const data=await file.arrayBuffer();
-    let text;
-    try{text=new TextDecoder('utf-8',{fatal:true}).decode(data);}catch{text=new TextDecoder('gb18030').decode(data);}
+    const text=F.decodeSubtitle(data);
     if(key!==subtitleSequence)return;
     const next=F.parseSubtitles(text);
     if(!next.length){$('subtitleName').textContent='没有可用的字幕条目';return;}

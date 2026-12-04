@@ -19,3 +19,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.4
 
 - 加入可记忆的影院模式，隐藏侧栏扩大画面且保留手势快捷键
+
+## 1.0.5
+
+- 修复 UTF‑16 外挂字幕乱码，保留 UTF‑8 与 GB18030 支持

@@ -104,6 +104,13 @@ function jumpSeconds(raw){
   const value=parts.reduce((n,p)=>n*60+Number(p),0);
   return Number.isFinite(value)?value:null;
 }
-const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds};
+// Read explicit UTF BOMs first; older Chinese subtitles often use GB18030.
+function decodeSubtitle(data){
+  const b=data instanceof Uint8Array?data:new Uint8Array(data);
+  if(b[0]===0xff&&b[1]===0xfe)return new TextDecoder('utf-16le').decode(b);
+  if(b[0]===0xfe&&b[1]===0xff)return new TextDecoder('utf-16be').decode(b);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch{return new TextDecoder('gb18030').decode(b);}
+}
+const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds,decodeSubtitle};
 if(typeof module!=='undefined')module.exports=api;else root.PalmFeatures=api;
 })(globalThis);
