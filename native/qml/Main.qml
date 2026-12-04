@@ -190,6 +190,7 @@ ApplicationWindow {
     Shortcut { sequence: "Home"; onActivated: if (app.hasMedia) app.seek(0) }
     Shortcut { sequence: "M"; onActivated: { engineAudio.muted = !engineAudio.muted; app.wake() } }
     Shortcut { sequence: "Ctrl+Shift+O"; enabled: app.hasMedia; onActivated: subtitles.open() }
+    Shortcut { sequence: "Ctrl+Shift+G"; onActivated: { gestureCamera.toggle(); app.wake() } }
     Shortcut { sequence: "Ctrl+L"; onActivated: { app.showList = !app.showList; app.wake() } }
     Shortcut { sequence: "Escape"; enabled: app.visibility === Window.FullScreen; onActivated: app.leaveFullscreen() }
     Connections {
@@ -318,7 +319,8 @@ ApplicationWindow {
                     objectName: "gestureSwitch"
                     text: gestureCamera.active ? "手势开" : "手势"
                     Accessible.name: "切换摄像头手势"
-
+                    ToolTip.visible: hovered
+                    ToolTip.text: "切换摄像头手势 (Ctrl+Shift+G)"
                     onClicked: gestureCamera.toggle()
                 }
                 ToolButton { text: "更多"; onClicked: options.open() }
