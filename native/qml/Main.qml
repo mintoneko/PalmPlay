@@ -17,7 +17,11 @@ ApplicationWindow {
     Material.accent: "#bdaeff"
     property var queue: []
     readonly property int itemCount: queue.length
-    Component.onCompleted: if (startupFiles.length) app.addFiles(startupFiles)
+    Component.onCompleted: {
+        if (startupFiles.length) app.addFiles(startupFiles)
+        if (unavailableFiles.length)
+            app.problem = "无法打开不存在或无法读取的文件：" + unavailableFiles.join("、")
+    }
     property int current: -1
     property bool showList: false
     property bool returnToMaximized: false

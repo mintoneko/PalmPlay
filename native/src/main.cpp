@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.14");
+    app.setApplicationVersion("2.0.0-preview.15");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -86,11 +86,14 @@ int main(int argc, char **argv) {
     engine.rootContext()->setContextProperty("gestureCamera", &gestures);
     engine.rootContext()->setContextProperty("localCaptions", &captions);
     QVariantList startupFiles;
+    QStringList unavailableFiles;
     for (const QString &name : args.positionalArguments()) {
         const QFileInfo f(name);
-        if (f.isFile()) startupFiles.append(QUrl::fromLocalFile(f.absoluteFilePath()));
+        if (f.isFile() && f.isReadable()) startupFiles.append(QUrl::fromLocalFile(f.absoluteFilePath()));
+        else if (unavailableFiles.size() < 4) unavailableFiles.append(f.fileName().left(80));
     }
     engine.rootContext()->setContextProperty("startupFiles", startupFiles);
+    engine.rootContext()->setContextProperty("unavailableFiles", unavailableFiles);
     engine.load(QUrl("qrc:/qml/Main.qml"));
     if (engine.rootObjects().isEmpty()) return 2;
 
