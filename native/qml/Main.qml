@@ -25,6 +25,8 @@ ApplicationWindow {
     readonly property bool compact: compactAt(width)
     property bool uiAwake: true
     property string problem: ""
+    property bool playbackProblem: false
+    onProblemChanged: if (!problem) playbackProblem = false
     property bool repeat: false
     property bool cropVideo: false
     property bool keepControlsVisible: false
@@ -51,6 +53,7 @@ ApplicationWindow {
     }
     function toggle() {
         if (!hasMedia) { pick.open(); return }
+        if (enginePlayer.mediaStatus === MediaPlayer.InvalidMedia) { playbackAt(current); return }
         if (playing) {
             enginePlayer.pause()
         } else {
@@ -230,7 +233,11 @@ ApplicationWindow {
     Connections {
         target: enginePlayer
         function onErrorOccurred(error, errorString) {
-            if (error !== MediaPlayer.NoError) app.problem = "无法播放：" + errorString
+            if (error !== MediaPlayer.NoError) {
+                app.problem = "无法播放：" + app.fileLabel(enginePlayer.source) + "\n" + errorString
+                app.playbackProblem = true
+                app.wake()
+            }
         }
         function onPositionChanged() {
             if (app.loopB >= 0 && enginePlayer.position >= app.loopB &&
@@ -585,10 +592,35 @@ ApplicationWindow {
         }
     }
     Rectangle {
+        z: 6
         visible: app.problem.length > 0
         anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.topMargin: 15
-        width: Math.min(parent.width - 30, 580); height: errorLine.implicitHeight + 16
+        width: Math.min(parent.width - 30, 580); height: Math.max(48, errorLine.implicitHeight + 16)
         radius: 8; color: "#ce492938"
-        Label { id: errorLine; anchors.fill: parent; anchors.margins: 8; text: app.problem; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+        Label {
+            id: errorLine
+            anchors.left: parent.left
+            anchors.right: messageActions.left
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: 8
+            text: app.problem
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+        }
+        Row {
+            id: messageActions
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            ToolButton {
+                text: "重试"
+                visible: app.playbackProblem && app.current >= 0
+                onClicked: app.playbackAt(app.current)
+            }
+            ToolButton {
+                text: "×"
+                Accessible.name: "关闭提示"
+                onClicked: app.problem = ""
+            }
+        }
     }
 }
