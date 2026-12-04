@@ -332,10 +332,22 @@ ApplicationWindow {
                 MenuItem { text: "标准 · 0.55 秒"; checkable: true; checked: gestureCamera.holdMs === 550; onTriggered: gestureCamera.holdMs = 550 }
                 MenuItem { text: "稳 · 0.85 秒"; checkable: true; checked: gestureCamera.holdMs === 850; onTriggered: gestureCamera.holdMs = 850 }
             }
-            MenuItem { text: "原速"; onTriggered: enginePlayer.playbackRate = 1 }
-            MenuItem { text: "1.25 倍速"; onTriggered: enginePlayer.playbackRate = 1.25 }
-            MenuItem { text: "1.5 倍速"; onTriggered: enginePlayer.playbackRate = 1.5 }
-            MenuItem { text: "2 倍速"; onTriggered: enginePlayer.playbackRate = 2 }
+            Menu {
+                id: speedMenu
+                title: "倍速 · " + enginePlayer.playbackRate + "×"
+                Instantiator {
+                    model: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+                    delegate: MenuItem {
+                        required property real modelData
+                        text: modelData === 1 ? "原速" : modelData + "×"
+                        checkable: true
+                        checked: enginePlayer.playbackRate === modelData
+                        onTriggered: enginePlayer.playbackRate = modelData
+                    }
+                    onObjectAdded: (index, item) => speedMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => speedMenu.removeItem(item)
+                }
+            }
             MenuItem { text: "加载本地字幕"; enabled: app.hasMedia; onTriggered: subtitles.open() }
             Menu {
                 title: "外挂字幕同步"
