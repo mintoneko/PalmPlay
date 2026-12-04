@@ -30,9 +30,18 @@ ApplicationWindow {
     property bool repeat: false
     property bool cropVideo: false
     property bool keepControlsVisible: false
+    // Keep settings reachable even when the Windows work area is short.
+    component OptionMenu: Menu {
+        popupType: Popup.Item
+        cascade: !app.compact
+        width: Math.min(300, app.width - 24)
+        height: Math.min(implicitHeight, app.height - 24)
+        margins: 8
+    }
     property real loopA: -1
     property real loopB: -1
     property double sleepDeadline: 0
+    property double sleepRemaining: 0
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
     onVisibilityChanged: if (app.visibility === Window.Minimized) gestureCamera.stop()
@@ -183,12 +192,15 @@ ApplicationWindow {
         problem = ""
     }
     function setSleep(minutes) {
-        sleepDeadline = minutes > 0 ? Date.now() + minutes * 60000 : 0
+        sleepRemaining = minutes > 0 ? minutes * 60000 : 0
+        sleepDeadline = sleepRemaining ? Date.now() + sleepRemaining : 0
         if (sleepDeadline) sleepCheck.restart()
         else sleepCheck.stop()
     }
     function checkSleep() {
-        if (sleepDeadline && Date.now() >= sleepDeadline) {
+        if (!sleepDeadline) return
+        sleepRemaining = Math.max(0, sleepDeadline - Date.now())
+        if (!sleepRemaining) {
             setSleep(0)
             enginePlayer.pause()
         }
@@ -228,6 +240,7 @@ ApplicationWindow {
     Shortcut { sequence: "M"; onActivated: { engineAudio.muted = !engineAudio.muted; app.wake() } }
     Shortcut { sequence: "Ctrl+Shift+O"; enabled: app.hasMedia; onActivated: subtitles.open() }
     Shortcut { sequence: "Ctrl+Shift+G"; onActivated: { gestureCamera.toggle(); app.wake() } }
+    Shortcut { sequence: "Ctrl+Comma"; onActivated: { app.wake(); options.open() } }
     Shortcut { sequence: "Ctrl+L"; onActivated: { app.showList = !app.showList; app.wake() } }
     Shortcut { sequence: "Escape"; enabled: app.visibility === Window.FullScreen; onActivated: app.leaveFullscreen() }
     Connections {
@@ -400,80 +413,81 @@ ApplicationWindow {
                 }
             }
         }
-        Menu {
+        OptionMenu {
             id: options
-            x: Math.max(6, panel.width - implicitWidth); y: -implicitHeight - 4
-            MenuItem {
-                text: "填满画面（裁剪边缘）"
-                checkable: true
-                checked: app.cropVideo
-                onTriggered: app.cropVideo = checked
-            }
-            MenuItem {
-                text: "始终显示控制栏"
-                checkable: true
-                checked: app.keepControlsVisible
-                onTriggered: app.keepControlsVisible = checked
-            }
-            MenuItem {
-                visible: app.compact
-                height: visible ? implicitHeight : 0
-                text: "后退 10 秒"
-                enabled: enginePlayer.seekable
-                onTriggered: app.seek(enginePlayer.position - 10000)
-            }
-            MenuItem {
-                visible: app.compact
-                height: visible ? implicitHeight : 0
-                text: "快进 10 秒"
-                enabled: enginePlayer.seekable
-                onTriggered: app.seek(enginePlayer.position + 10000)
-            }
-            MenuItem {
-                text: "画面： " + lifecycle.videoDetails
-                visible: lifecycle.videoDetails.length > 0
-                height: visible ? implicitHeight : 0
-                enabled: false
-            }
-            MenuItem {
-                text: "兼容模式：仅软件解码"
-                checkable: true
-                checked: lifecycle.softwareDecoding
-                onTriggered: {
-                    lifecycle.softwareDecoding = checked
-                    app.problem = "解码偏好已保存，重启 PalmPlay 后生效。"
+            objectName: "playbackOptions"
+            x: Math.max(0, panel.width - width)
+            y: -height - 4
+            OptionMenu {
+                title: "播放"
+                objectName: "transportOptions"
+                MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
+                MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
+                MenuItem {
+                    visible: app.compact
+                    height: visible ? implicitHeight : 0
+                    text: "后退 10 秒"
+                    enabled: enginePlayer.seekable
+                    onTriggered: app.seek(enginePlayer.position - 10000)
+                }
+                MenuItem {
+                    visible: app.compact
+                    height: visible ? implicitHeight : 0
+                    text: "快进 10 秒"
+                    enabled: enginePlayer.seekable
+                    onTriggered: app.seek(enginePlayer.position + 10000)
+                }
+                MenuItem {
+                    text: "自动播放下一项"
+                    checkable: true
+                    checked: lifecycle.autoAdvance
+                    onTriggered: lifecycle.autoAdvance = checked
+                }
+                MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }
+                OptionMenu {
+                    title: "循环"
+                    MenuItem {
+                        text: app.loopB >= 0 ? "重设 A/B" : app.loopA >= 0 ? "设置 B 点" : "设置 A 点"
+                        enabled: enginePlayer.seekable
+                        onTriggered: app.markLoop()
+                    }
+                    MenuItem { text: "取消 A/B 循环"; enabled: app.loopA >= 0; onTriggered: { app.loopA = -1; app.loopB = -1 } }
+                    MenuItem { text: "单片循环"; checkable: true; checked: app.repeat; onToggled: app.repeat = checked }
                 }
             }
-            MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
-            MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
-            MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }
-            MenuItem {
-                text: app.loopB >= 0 ? "重设 A/B" : app.loopA >= 0 ? "设置 B 点" : "设置 A 点"
-                enabled: enginePlayer.seekable
-                onTriggered: app.markLoop()
+            OptionMenu {
+                title: "画面"
+                objectName: "pictureOptions"
+                MenuItem {
+                    text: "画面： " + lifecycle.videoDetails
+                    visible: lifecycle.videoDetails.length > 0
+                    height: visible ? implicitHeight : 0
+                    enabled: false
+                }
+                MenuItem {
+                    text: "填满画面（裁剪边缘）"
+                    checkable: true
+                    checked: app.cropVideo
+                    onTriggered: app.cropVideo = checked
+                }
+                MenuItem {
+                    text: "始终显示控制栏"
+                    checkable: true
+                    checked: app.keepControlsVisible
+                    onTriggered: app.keepControlsVisible = checked
+                }
+                MenuItem {
+                    text: "兼容模式：仅软件解码" +
+                          (lifecycle.softwareDecoding !== lifecycle.softwareDecodingAtLaunch ? "（重启生效）" : "")
+                    checkable: true
+                    checked: lifecycle.softwareDecoding
+                    onTriggered: {
+                        lifecycle.softwareDecoding = checked
+                        app.problem = "解码偏好已保存，重启 PalmPlay 后生效。"
+                    }
+                }
             }
-            MenuItem { text: "取消 A/B 循环"; enabled: app.loopA >= 0; onTriggered: { app.loopA = -1; app.loopB = -1 } }
-            MenuItem {
-                text: "自动播放下一项"
-                checkable: true
-                checked: lifecycle.autoAdvance
-                onTriggered: lifecycle.autoAdvance = checked
-            }
-            MenuItem { text: "单片循环"; checkable: true; checked: app.repeat; onToggled: app.repeat = checked }
-            Menu {
-                title: app.sleepDeadline ? "定时暂停 · 已开启" : "定时暂停"
-                MenuItem { text: "取消"; onTriggered: app.setSleep(0) }
-                MenuItem { text: "15 分钟"; onTriggered: app.setSleep(15) }
-                MenuItem { text: "30 分钟"; onTriggered: app.setSleep(30) }
-                MenuItem { text: "60 分钟"; onTriggered: app.setSleep(60) }
-            }
-            Menu {
-                title: "张掌响应"
-                MenuItem { text: "快 · 0.35 秒"; checkable: true; checked: gestureCamera.holdMs === 350; onTriggered: gestureCamera.holdMs = 350 }
-                MenuItem { text: "标准 · 0.55 秒"; checkable: true; checked: gestureCamera.holdMs === 550; onTriggered: gestureCamera.holdMs = 550 }
-                MenuItem { text: "稳 · 0.85 秒"; checkable: true; checked: gestureCamera.holdMs === 850; onTriggered: gestureCamera.holdMs = 850 }
-            }
-            Menu {
+            OptionMenu {
                 id: speedMenu
                 title: "倍速 · " + enginePlayer.playbackRate + "×"
                 Instantiator {
@@ -489,20 +503,41 @@ ApplicationWindow {
                     onObjectRemoved: (index, item) => speedMenu.removeItem(item)
                 }
             }
-            MenuItem { text: "加载本地字幕"; enabled: app.hasMedia; onTriggered: subtitles.open() }
-            Menu {
-                title: localCaptions.label.length ? "外挂字幕同步 · " + localCaptions.label.slice(0, 32) : "外挂字幕同步"
-                enabled: localCaptions.label.length > 0
-                MenuItem { text: "提前 0.5 秒"; onTriggered: localCaptions.delay -= 500 }
-                MenuItem { text: "延后 0.5 秒"; onTriggered: localCaptions.delay += 500 }
-                MenuItem { text: "归零（当前 " + (localCaptions.delay/1000).toFixed(1) + " 秒）"; onTriggered: localCaptions.delay = 0 }
+            OptionMenu {
+                title: "字幕"
+                MenuItem { text: "加载本地字幕"; enabled: app.hasMedia; onTriggered: subtitles.open() }
+                OptionMenu {
+                    id: embeddedMenu
+                    title: "内嵌字幕"
+                    enabled: enginePlayer.subtitleTracks.length > 0
+                    Instantiator {
+                        model: lifecycle.subtitleLabels
+                        delegate: MenuItem {
+                            required property int index
+                            required property string modelData
+                            text: modelData
+                            checkable: true
+                            checked: enginePlayer.activeSubtitleTrack === index
+                            onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = index }
+                        }
+                        onObjectAdded: (index, item) => embeddedMenu.insertItem(index, item)
+                        onObjectRemoved: (index, item) => embeddedMenu.removeItem(item)
+                    }
+                }
+                OptionMenu {
+                    title: localCaptions.label.length ? "外挂字幕同步 · " + localCaptions.label.slice(0, 32) : "外挂字幕同步"
+                    enabled: localCaptions.label.length > 0
+                    MenuItem { text: "提前 0.5 秒"; onTriggered: localCaptions.delay -= 500 }
+                    MenuItem { text: "延后 0.5 秒"; onTriggered: localCaptions.delay += 500 }
+                    MenuItem { text: "归零（当前 " + (localCaptions.delay/1000).toFixed(1) + " 秒）"; onTriggered: localCaptions.delay = 0 }
+                }
+                MenuItem {
+                    text: "关闭字幕"
+                    enabled: localCaptions.label.length > 0 || enginePlayer.activeSubtitleTrack >= 0
+                    onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = -1 }
+                }
             }
-            MenuItem {
-                text: "关闭字幕"
-                enabled: localCaptions.label.length > 0 || enginePlayer.activeSubtitleTrack >= 0
-                onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = -1 }
-            }
-            Menu {
+            OptionMenu {
                 id: audioMenu
                 title: "音轨"
                 enabled: lifecycle.audioLabels.length > 0
@@ -526,23 +561,18 @@ ApplicationWindow {
                     onObjectRemoved: (index, item) => audioMenu.removeItem(item)
                 }
             }
-            Menu {
-                id: embeddedMenu
-                title: "内嵌字幕"
-                enabled: enginePlayer.subtitleTracks.length > 0
-                Instantiator {
-                    model: lifecycle.subtitleLabels
-                    delegate: MenuItem {
-                        required property int index
-                        required property string modelData
-                        text: modelData
-                        checkable: true
-                        checked: enginePlayer.activeSubtitleTrack === index
-                        onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = index }
-                    }
-                    onObjectAdded: (index, item) => embeddedMenu.insertItem(index, item)
-                    onObjectRemoved: (index, item) => embeddedMenu.removeItem(item)
-                }
+            OptionMenu {
+                title: "张掌响应"
+                MenuItem { text: "快 · 0.35 秒"; checkable: true; checked: gestureCamera.holdMs === 350; onTriggered: gestureCamera.holdMs = 350 }
+                MenuItem { text: "标准 · 0.55 秒"; checkable: true; checked: gestureCamera.holdMs === 550; onTriggered: gestureCamera.holdMs = 550 }
+                MenuItem { text: "稳 · 0.85 秒"; checkable: true; checked: gestureCamera.holdMs === 850; onTriggered: gestureCamera.holdMs = 850 }
+            }
+            OptionMenu {
+                title: app.sleepDeadline ? "定时暂停 · " + app.format(app.sleepRemaining) : "定时暂停"
+                MenuItem { text: "取消"; onTriggered: app.setSleep(0) }
+                MenuItem { text: "15 分钟"; onTriggered: app.setSleep(15) }
+                MenuItem { text: "30 分钟"; onTriggered: app.setSleep(30) }
+                MenuItem { text: "60 分钟"; onTriggered: app.setSleep(60) }
             }
         }
     }
