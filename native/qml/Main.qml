@@ -228,6 +228,8 @@ ApplicationWindow {
         onPositionChanged: app.wake()
         onClicked: app.wake()
         onDoubleClicked: if (app.hasMedia) app.full()
+        cursorShape: app.isFullScreen && !panel.visible && !app.showList
+                     ? Qt.BlankCursor : Qt.ArrowCursor
     }
 
     Column {
