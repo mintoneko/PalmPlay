@@ -36,6 +36,11 @@ ApplicationWindow {
         if (!hasMedia) { pick.open(); return }
         if (playing) enginePlayer.pause(); else enginePlayer.play()
     }
+    function loudness(delta) {
+        engineAudio.muted = false
+        engineAudio.volume = Math.max(0, Math.min(1, engineAudio.volume + delta))
+        wake()
+    }
     function seek(ms) {
         if (enginePlayer.seekable)
             enginePlayer.position = Math.max(0, Math.min(enginePlayer.duration, ms))
@@ -99,6 +104,9 @@ ApplicationWindow {
     Shortcut { sequence: "Left"; onActivated: app.seek(enginePlayer.position - 10000) }
     Shortcut { sequence: "Right"; onActivated: app.seek(enginePlayer.position + 10000) }
     Shortcut { sequence: "F"; onActivated: app.full() }
+    Shortcut { sequence: "Up"; onActivated: app.loudness(0.05) }
+    Shortcut { sequence: "Down"; onActivated: app.loudness(-0.05) }
+    Shortcut { sequence: "Home"; onActivated: if (app.hasMedia) app.seek(0) }
     Shortcut { sequence: "M"; onActivated: engineAudio.muted = !engineAudio.muted }
     Shortcut { sequence: "Escape"; enabled: app.visibility === Window.FullScreen; onActivated: app.leaveFullscreen() }
     Connections {
