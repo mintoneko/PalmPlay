@@ -51,6 +51,7 @@ ApplicationWindow {
     function toggle() {
         if (!hasMedia) { pick.open(); return }
         if (playing) enginePlayer.pause(); else enginePlayer.play()
+        wake()
     }
     function loudness(delta) {
         engineAudio.muted = false
@@ -489,6 +490,8 @@ ApplicationWindow {
                         text: "×"
                         Accessible.name: "从播放列表移除"
                         enabled: entry.index !== app.current
+                        ToolTip.visible: hovered
+                        ToolTip.text: "从播放列表移除"
                         onClicked: app.removeQueued(entry.index)
                     }
                 }
