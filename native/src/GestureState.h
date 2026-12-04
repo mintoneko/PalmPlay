@@ -27,9 +27,17 @@ public:
         if (lastSample_ >= 0 && now - lastSample_ > 350) clearPose();
         lastSample_ = now;
         if (!sample) {
-            if (++missing_ >= 2) clearPose();
+            // A dropped frame resets unconfirmed actions but should not rearm a held palm.
+            if (lostSince_ < 0) lostSince_ = now;
+            palmSince_ = pinchSince_ = -1;
+            if (++missing_ >= 2) {
+                dragging_ = false;
+                axis_ = Axis::None;
+            }
+            if (now - lostSince_ >= 500) latched_ = false;
             return {Phase::Waiting};
         }
+        lostSince_ = -1;
         missing_ = 0;
         const auto &pose = *sample;
         if (dragging_) {
@@ -88,6 +96,7 @@ private:
     }
 
     Time lastSample_ = -1, lastToggle_ = -2000, palmSince_ = -1, pinchSince_ = -1;
+    Time lostSince_ = -1;
     Axis axis_ = Axis::None;
     int missing_ = 0;
     bool dragging_ = false, latched_ = false;
