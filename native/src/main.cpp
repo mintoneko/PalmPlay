@@ -59,7 +59,11 @@ int main(int argc, char **argv) {
         captions.update(750);
         const bool inside=captions.text()==QStringLiteral("PalmPlay subtitle check");
         captions.update(1600);
-        const bool pass=inside&&captions.text().isEmpty();
+        const bool expired=captions.text().isEmpty();
+        captions.setDelay(500);
+        const bool delayed=!captions.text().isEmpty();
+        captions.update(2050);
+        const bool pass=inside&&expired&&delayed&&captions.text().isEmpty();
         qInfo()<<"Local SRT timed cue passed:"<<pass;
         return pass?0:13;
     }

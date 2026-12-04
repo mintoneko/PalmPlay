@@ -281,6 +281,13 @@ ApplicationWindow {
             MenuItem { text: "1.5 倍速"; onTriggered: enginePlayer.playbackRate = 1.5 }
             MenuItem { text: "2 倍速"; onTriggered: enginePlayer.playbackRate = 2 }
             MenuItem { text: "加载本地字幕"; enabled: app.hasMedia; onTriggered: subtitles.open() }
+            Menu {
+                title: "外挂字幕同步"
+                enabled: localCaptions.label.length > 0
+                MenuItem { text: "提前 0.5 秒"; onTriggered: localCaptions.delay -= 500 }
+                MenuItem { text: "延后 0.5 秒"; onTriggered: localCaptions.delay += 500 }
+                MenuItem { text: "归零（当前 " + (localCaptions.delay/1000).toFixed(1) + " 秒）"; onTriggered: localCaptions.delay = 0 }
+            }
             MenuItem { text: "关闭字幕"; onTriggered: { localCaptions.reset(); enginePlayer.activeSubtitleTrack = -1 } }
             Menu {
                 id: audioMenu

@@ -41,16 +41,26 @@ bool CaptionTrack::load(const QUrl &url) {
     }
     if(parsed.isEmpty())return false;
     std::sort(parsed.begin(),parsed.end(),[](const Cue &a,const Cue &b){return a.a<b.a;});
+    delay_=0;
     cues_=std::move(parsed);text_.clear();label_=QFileInfo(file.fileName()).fileName();
     emit changed();return true;
 }
 
 void CaptionTrack::reset(){
     if(cues_.isEmpty()&&label_.isEmpty())return;
-    cues_.clear();text_.clear();label_.clear();emit changed();
+    cues_.clear();text_.clear();label_.clear();delay_=0;emit changed();
+}
+void CaptionTrack::setDelay(int delay) {
+    const int safe = std::clamp(delay, -60000, 60000);
+    if (safe == delay_) return;
+    delay_ = safe;
+    update(lastPosition_);
+    emit changed();
 }
 void CaptionTrack::update(qint64 t){
+    lastPosition_=t;
     if(cues_.isEmpty())return;
+    t-=delay_;
     QStringList show;
     for(const auto &cue:cues_){
         if(cue.a>t)break;
