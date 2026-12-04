@@ -1,0 +1,56 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const F=require('../ui/features.js');
+test('settings normalize malformed and out-of-range values',()=>{
+  assert.deepEqual(F.normalize(null),{volume:.8,rate:1,restore:true,hold:510,mirror:true,autoStop:true});
+  assert.equal(F.normalize({volume:2,rate:99}).volume,1);
+  assert.equal(F.normalize({volume:NaN,rate:99}).rate,1);
+  assert.equal(F.normalize({rate:1.75}).rate,1.75);
+});
+test('broken or unavailable storage can never block playback',()=>{
+  const storage={getItem:()=>'{invalid',setItem:()=>{throw new Error('storage full');}};
+  assert.deepEqual(F.readJSON(storage,'p',[]),[]);
+  assert.equal(F.putJSON(storage,'p',{}),false);
+});
+test('playlist goes forward once, repeats current or wraps only when chosen',()=>{
+  assert.equal(F.nextIndex(0,2,1),1);
+  assert.equal(F.nextIndex(1,2,1),-1);
+  assert.equal(F.nextIndex(1,2,1,'all'),0);
+  assert.equal(F.nextIndex(1,2,1,'one'),1);
+  assert.equal(F.nextIndex(0,2,-1,'all'),1);
+  assert.equal(F.nextIndex(0,0,1,'all'),-1);
+});
+test('SRT and VTT cues parse, clip at end time and preserve literal hostile-looking text',()=>{
+  const v=F.parseSubtitles('WEBVTT\n\n00:01.250 --> 00:02.000 align:center\n<b>第一行</b>\n\n2\n00:00:02,000 --> 00:00:03,000\n<img src=x>');
+  assert.equal(v.length,2);assert.equal(F.cueText(v,1.5),'第一行');assert.equal(F.cueText(v,2),'<img src=x>');assert.equal(F.cueText(v,3),'');
+});
+test('resume avoids near-start and near-end entries; history is bounded',()=>{
+  assert.equal(F.resumeTime({time:10},30),10);
+  assert.equal(F.resumeTime({time:29},30),0);
+  assert.equal(F.resumeTime({time:2},30),0);
+  assert.deepEqual(Object.keys(F.pruning({a:{updated:1},b:{updated:3},c:{updated:2}},2)),['b','c']);
+  assert.notEqual(F.mediaKey({name:'x',size:10,lastModified:5}),F.mediaKey({name:'x',size:11,lastModified:5}));
+});
+test('A–B loop validates a minimum interval and wraps to A',()=>{
+  const first=F.loopTransition({a:null,b:null},5);
+  assert.deepEqual(first,{a:5,b:null});
+  assert.equal(F.loopTransition(first,5.05),null);
+  const loop=F.loopTransition(first,10);
+  assert.equal(F.loopTarget(loop,9.99),null);
+  assert.equal(F.loopTarget(loop,10),5);
+  assert.deepEqual(F.loopTransition(loop,12),{a:12,b:null});
+});
+test('playback shortcuts preserve text inputs, dialogs, and native button activation',()=>{
+  assert.equal(F.shortcut({key:' ',button:true}),null);
+  assert.equal(F.shortcut({key:' ',field:true}),null);
+  assert.equal(F.shortcut({key:'f',dialog:true}),null);
+  assert.equal(F.shortcut({key:'O',ctrlKey:true}),'open');
+  assert.equal(F.shortcut({key:'ArrowLeft',shiftKey:true}),'previous');
+  assert.equal(F.shortcut({key:'F',repeat:true}),null);
+});
+test('display fit cycles deterministically; unsupported codecs get a different explanation than file read failures',()=>{
+  assert.equal(F.layoutNext('contain'),'cover');
+  assert.equal(F.layoutNext('cover'),'scale-down');
+  assert.equal(F.layoutNext('scale-down'),'contain');
+  assert.notEqual(F.mediaError(4),F.mediaError(2));
+});

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+checkpoints/
+ui/vendor/
+*.exe
+*.zip
+*.tgz
+*.log
