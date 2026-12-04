@@ -148,7 +148,10 @@ void GestureCamera::apply(const std::optional<Pose> &pose, qint64 now) {
             const auto span = std::clamp<qint64>(player_.duration(), 10000, 120000);
             const auto target = std::clamp<qint64>(seekAnchor_ + qint64(motion.delta * span * 2),
                                                   0, player_.duration());
-            if (qAbs(target - player_.position()) > 160) player_.setPosition(target);
+            const auto current = player_.position();
+
+            if (target != current && (target == 0 || target == player_.duration() ||
+                                      qAbs(target - current) > 160)) player_.setPosition(target);
             message(QStringLiteral("手势 · 进度"));
         }
         break;
