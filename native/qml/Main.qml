@@ -60,7 +60,7 @@ ApplicationWindow {
         enginePlayer.play()
         wake()
     }
-    function addFiles(files) {
+    function addFiles(files, enqueueOnly) {
         const held = queue.slice()
         let first = -1
         for (let original of files) {
@@ -71,7 +71,7 @@ ApplicationWindow {
             if (i >= 0 && first < 0) first = i
         }
         queue = held
-        if (first >= 0) playbackAt(first)
+        if (first >= 0 && (!enqueueOnly || !hasMedia)) playbackAt(first)
     }
     function leaveFullscreen() {
         if (returnToMaximized) showMaximized()
@@ -118,6 +118,13 @@ ApplicationWindow {
         fileMode: FileDialog.OpenFiles
         nameFilters: ["视频 (*.mp4 *.mkv *.mov *.webm *.avi *.m4v *.ts)", "所有文件 (*)"]
         onAccepted: app.addFiles(selectedFiles)
+    }
+    FileDialog {
+        id: append
+        title: "加入播放列表"
+        fileMode: FileDialog.OpenFiles
+        nameFilters: pick.nameFilters
+        onAccepted: app.addFiles(selectedFiles, true)
     }
     FileDialog {
         id: subtitles
@@ -337,7 +344,11 @@ ApplicationWindow {
         color: "#ee222432"; border.color: "#484963"; radius: 12
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 10
-            Label { text: "播放列表"; font.bold: true; font.pixelSize: 15 }
+            RowLayout {
+                Layout.fillWidth: true
+                Label { Layout.fillWidth: true; text: "播放列表"; font.bold: true; font.pixelSize: 15 }
+                ToolButton { text: "添加"; onClicked: append.open() }
+            }
             ListView {
                 Layout.fillWidth: true; Layout.fillHeight: true; clip: true
                 model: app.queue
