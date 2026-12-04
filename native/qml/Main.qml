@@ -211,7 +211,8 @@ ApplicationWindow {
         }
         function onMediaStatusChanged() {
             if (enginePlayer.mediaStatus !== MediaPlayer.EndOfMedia) return
-            if (app.repeat) { enginePlayer.position = 0; enginePlayer.play() }
+            if (app.loopB >= 0) { enginePlayer.position = app.loopA; enginePlayer.play() }
+            else if (app.repeat) { enginePlayer.position = 0; enginePlayer.play() }
             else app.playbackAt(app.current + 1)
         }
     }
