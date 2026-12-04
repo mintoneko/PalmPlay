@@ -88,3 +88,8 @@ test('bookmarks are sorted, deduplicated, and bounded',()=>{
   assert.deepEqual(F.addBookmark([3,8],3.2),[3,8]);
   assert.equal(F.addBookmark(Array.from({length:25},(_,i)=>i),30).length,25);
 });
+test('playlist stores only unique file handles and obeys the memory guard',()=>{
+  const a={name:'a',size:1,lastModified:1},b={name:'b',size:1,lastModified:1},c={name:'c',size:1,lastModified:1};
+  assert.deepEqual(F.uniqueFiles([{file:a}],[a,b,b,c],2),[b]);
+  assert.deepEqual(F.uniqueFiles([{file:a}],[b],1),[]);
+});

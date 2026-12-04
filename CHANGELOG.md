@@ -35,3 +35,7 @@ Windows desktop edition baseline. This cycle starts at 1.0.0 by request.
 ## 1.0.8
 
 - 新增单个视频的时间书签，支持跳转、去重与移除
+
+## 1.0.9
+
+- 限制播放列表和续播缓存，避免重复导入和长时间使用后无界增长

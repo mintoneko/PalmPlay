@@ -40,7 +40,8 @@ function savePosition(force=false){
   if(!force&&Date.now()-lastSave<2500)return;
   lastSave=Date.now();
   history[playingKey]={time:media.currentTime,updated:lastSave};
-  F.putJSON(localStorage,'palmplay:history',F.pruning(history));
+  history=F.pruning(history);
+  F.putJSON(localStorage,'palmplay:history',history);
 }
 function announce(message){const osd=$('osd');osd.textContent=message;osd.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{osd.hidden=true;},1600);}
 function touchRange(el,p){el.style.setProperty('--fill',clamp(p,0,100)+'%');}
@@ -162,7 +163,13 @@ function playItem(i) {
 function pushFiles(files){
   const items=Array.from(files).filter(f=>f.type.startsWith('video/')||/\.(mp4|m4v|mov|mkv|avi|webm|ogv|mpeg|mpg)$/i.test(f.name));
   if(!items.length){announce('没有找到视频文件');return;}
-  const first=queue.length;queue.push(...items.map(file=>({file,name:file.name})));playItem(first);
+  const fresh=F.uniqueFiles(queue,items);
+  if(!fresh.length){
+    const existing=queue.findIndex(item=>item.file&&F.mediaKey(item.file)===F.mediaKey(items[0]));
+    if(existing>=0)playItem(existing);else announce('列表已满，最多可保留 150 项。');
+    return;
+  }
+  const first=queue.length;queue.push(...fresh.map(file=>({file,name:file.name})));playItem(first);
 }
 $('queueOpen').onclick=()=>{renderQueue();$('queueDialog').showModal();};
 $('queueAdd').onclick=()=>$('file').click();
@@ -176,7 +183,7 @@ $('repeat').onclick=()=>{
 media.addEventListener('ended',()=>{if(ab.b!==null&&ab.b>=duration()-.25){setTime(ab.a);media.play().catch(()=>{});return;}if(current>=0&&(prefs.autoAdvance||repeat==='one'))playItem(F.nextIndex(current,queue.length,1,repeat));});
 $('open').onclick=$('choose').onclick=()=>$('file').click();
 $('file').onchange=e=>{if(e.target.files.length)pushFiles(e.target.files);e.target.value='';};
-$('demo').onclick=()=>{const index=queue.push({name:'示例 · 暮色轨道'})-1;playItem(index);};
+$('demo').onclick=()=>{let index=queue.findIndex(item=>!item.file);if(index<0){if(queue.length>=150){announce('列表已满');return;}index=queue.push({name:'示例 · 暮色轨道'})-1;}playItem(index);};
 $('play').onclick=()=>toggle();$('back').onclick=()=>setTime(media.currentTime-10);$('forward').onclick=()=>setTime(media.currentTime+10);
 $('mute').onclick=()=>{if(media.volume===0)setVolume(.5);else media.muted=!media.muted;update();};
 vol.oninput=()=>setVolume(Number(vol.value)/100);

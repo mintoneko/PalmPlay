@@ -120,6 +120,17 @@ function addBookmark(entries,t){
   if(entries.some(v=>Math.abs(v-t)<.5))return entries;
   return [...entries,t].slice(-25).sort((a,b)=>a-b);
 }
-const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds,decodeSubtitle,timerDelay,addBookmark};
+// Bound retained File handles and avoid keeping duplicate copies of the same selection.
+function uniqueFiles(queue,incoming,max=150){
+  const keys=new Set(queue.filter(v=>v.file).map(v=>mediaKey(v.file)));
+  const items=[];
+  for(const file of incoming){
+    if(queue.length+items.length>=max)break;
+    const key=mediaKey(file);
+    if(!keys.has(key)){keys.add(key);items.push(file);}
+  }
+  return items;
+}
+const api={normalize,rates,clamp,readJSON,putJSON,nextIndex,parseSubtitles,cueText,mediaKey,resumeTime,pruning,loopTransition,loopTarget,shortcut,layoutNext,mediaError,queueEdit,jumpSeconds,decodeSubtitle,timerDelay,addBookmark,uniqueFiles};
 if(typeof module!=='undefined')module.exports=api;else root.PalmFeatures=api;
 })(globalThis);
