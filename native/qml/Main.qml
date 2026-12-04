@@ -188,7 +188,9 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Left"; enabled: app.current > 0; onActivated: app.playbackAt(app.current - 1) }
     Shortcut { sequence: "Ctrl+Right"; enabled: app.current + 1 < app.itemCount; onActivated: app.playbackAt(app.current + 1) }
     Shortcut { sequence: "Home"; onActivated: if (app.hasMedia) app.seek(0) }
-    Shortcut { sequence: "M"; onActivated: engineAudio.muted = !engineAudio.muted }
+    Shortcut { sequence: "M"; onActivated: { engineAudio.muted = !engineAudio.muted; app.wake() } }
+    Shortcut { sequence: "Ctrl+Shift+O"; enabled: app.hasMedia; onActivated: subtitles.open() }
+    Shortcut { sequence: "Ctrl+L"; onActivated: { app.showList = !app.showList; app.wake() } }
     Shortcut { sequence: "Escape"; enabled: app.visibility === Window.FullScreen; onActivated: app.leaveFullscreen() }
     Connections {
         target: enginePlayer
