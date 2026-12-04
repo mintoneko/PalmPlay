@@ -73,6 +73,13 @@ ApplicationWindow {
         queue = held
         if (first >= 0 && (!enqueueOnly || !hasMedia)) playbackAt(first)
     }
+    function removeQueued(i) {
+        if (i < 0 || i >= itemCount || i === current) return
+        const next = queue.slice()
+        next.splice(i, 1)
+        if (i < current) current -= 1
+        queue = next
+    }
     function leaveFullscreen() {
         if (returnToMaximized) showMaximized()
         else showNormal()
@@ -355,12 +362,29 @@ ApplicationWindow {
             ListView {
                 Layout.fillWidth: true; Layout.fillHeight: true; clip: true
                 model: app.queue
-                delegate: ItemDelegate {
+                delegate: RowLayout {
+                    id: entry
                     required property int index
                     required property string modelData
-                    width: ListView.view.width; highlighted: index === app.current
-                    text: decodeURIComponent(modelData.split("/").pop())
-                    onClicked: app.playbackAt(index)
+                    width: ListView.view.width
+                    spacing: 0
+                    ItemDelegate {
+                        Layout.fillWidth: true
+                        highlighted: entry.index === app.current
+                        contentItem: Label {
+                            text: decodeURIComponent(entry.modelData.split("/").pop())
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        onClicked: app.playbackAt(entry.index)
+                    }
+                    ToolButton {
+                        text: "×"
+                        Accessible.name: "从播放列表移除"
+                        enabled: entry.index !== app.current
+                        onClicked: app.removeQueued(entry.index)
+                    }
                 }
             }
         }
