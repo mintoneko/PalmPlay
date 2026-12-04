@@ -51,7 +51,12 @@ ApplicationWindow {
     }
     function toggle() {
         if (!hasMedia) { pick.open(); return }
-        if (playing) enginePlayer.pause(); else enginePlayer.play()
+        if (playing) {
+            enginePlayer.pause()
+        } else {
+            if (enginePlayer.mediaStatus === MediaPlayer.EndOfMedia) enginePlayer.position = 0
+            enginePlayer.play()
+        }
         wake()
     }
     function loudness(delta) {
