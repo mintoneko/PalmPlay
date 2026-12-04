@@ -428,6 +428,15 @@ ApplicationWindow {
                 height: visible ? implicitHeight : 0
                 enabled: false
             }
+            MenuItem {
+                text: "兼容模式：仅软件解码"
+                checkable: true
+                checked: lifecycle.softwareDecoding
+                onTriggered: {
+                    lifecycle.softwareDecoding = checked
+                    app.problem = "解码偏好已保存，重启 PalmPlay 后生效。"
+                }
+            }
             MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
             MenuItem { text: "断点续播"; checkable: true; checked: lifecycle.resumeEnabled; onToggled: lifecycle.resumeEnabled = checked }

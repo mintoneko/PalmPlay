@@ -20,10 +20,12 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.12");
+    app.setApplicationVersion("2.0.0-preview.13");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
+    const QCommandLineOption forceSoftware("software-decoding", "Disable hardware video decoding for this launch.");
+    args.addOption(forceSoftware);
     SmokeCases tests(args);
     args.addPositionalArgument("video", "Local videos to open", "[video...]");
     args.process(app);
@@ -32,12 +34,20 @@ int main(int argc, char **argv) {
 
     CaptionTrack captions;
     if (const auto result = tests.early(app, captions)) return *result;
+    QSettings settings;
+    const bool forceSoftwareDecoding = args.isSet(forceSoftware) ||
+        (!testMode && settings.value("playback/softwareDecoding", false).toBool());
+    // Qt FFmpeg reads this setting when its backend initializes.
+    // A one-off command-line override does not persist the preference.
+    if (forceSoftwareDecoding) {
+        qputenv("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", ",");
+        if (testMode) qInfo() << "Compatibility mode: FFmpeg hardware decoding disabled";
+    }
     QMediaPlayer player;
     QAudioOutput audio;
     player.setAudioOutput(&audio);
-    QSettings settings;
     ResumeStore history(settings);
-    PlaybackLifecycle lifecycle(player, history, settings);
+    PlaybackLifecycle lifecycle(player, history, settings, forceSoftwareDecoding);
     bool restored = false;
     const auto savePosition = [&] { history.save(player.source(), player.duration(), player.position()); };
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, savePosition);

@@ -11,11 +11,15 @@ class PlaybackLifecycle final : public QObject {
     Q_PROPERTY(QStringList audioLabels READ audioLabels NOTIFY tracksChanged)
     Q_PROPERTY(QStringList subtitleLabels READ subtitleLabels NOTIFY tracksChanged)
     Q_PROPERTY(QString videoDetails READ videoDetails NOTIFY videoDetailsChanged)
+    Q_PROPERTY(bool softwareDecoding READ softwareDecoding WRITE setSoftwareDecoding NOTIFY softwareDecodingChanged)
+    Q_PROPERTY(bool softwareDecodingAtLaunch READ softwareDecodingAtLaunch CONSTANT)
     Q_PROPERTY(bool autoAdvance READ autoAdvance WRITE setAutoAdvance NOTIFY autoAdvanceChanged)
     Q_PROPERTY(bool resumeEnabled READ resumeEnabled WRITE setResumeEnabled NOTIFY resumeEnabledChanged)
 public:
-    PlaybackLifecycle(QMediaPlayer &player, ResumeStore &history, QSettings &settings, QObject *parent=nullptr)
-        : QObject(parent), player_(player), history_(history), settings_(settings) {
+    PlaybackLifecycle(QMediaPlayer &player, ResumeStore &history, QSettings &settings,
+                      bool softwareDecodingAtLaunch, QObject *parent=nullptr)
+        : QObject(parent), player_(player), history_(history), settings_(settings),
+          softwareDecodingAtLaunch_(softwareDecodingAtLaunch) {
         connect(&player_, &QMediaPlayer::tracksChanged, this, &PlaybackLifecycle::tracksChanged);
         connect(&player_, &QMediaPlayer::metaDataChanged, this, &PlaybackLifecycle::videoDetailsChanged);
     }
@@ -29,6 +33,13 @@ public:
         const auto codec = metadata.stringValue(QMediaMetaData::VideoCodec).trimmed();
         if (!codec.isEmpty()) parts.append(codec);
         return parts.join(QStringLiteral(" · "));
+    }
+    bool softwareDecoding() const { return settings_.value("playback/softwareDecoding", false).toBool(); }
+    bool softwareDecodingAtLaunch() const { return softwareDecodingAtLaunch_; }
+    void setSoftwareDecoding(bool value) {
+        if (softwareDecoding() == value) return;
+        settings_.setValue("playback/softwareDecoding", value);
+        emit softwareDecodingChanged();
     }
     bool autoAdvance() const { return settings_.value("playback/autoAdvance", true).toBool(); }
     void setAutoAdvance(bool value) {
@@ -48,6 +59,7 @@ public:
 signals:
     void resumeEnabledChanged();
     void autoAdvanceChanged();
+    void softwareDecodingChanged();
     void tracksChanged();
     void videoDetailsChanged();
 private:
@@ -70,4 +82,5 @@ private:
     QMediaPlayer &player_;
     ResumeStore &history_;
     QSettings &settings_;
+    const bool softwareDecodingAtLaunch_;
 };
