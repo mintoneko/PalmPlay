@@ -307,13 +307,13 @@ ApplicationWindow {
                 ToolButton { text: "打开"; onClicked: pick.open() }
                 ToolButton { text: "列表"; onClicked: app.showList = !app.showList }
                 Item { Layout.fillWidth: true }
-                ToolButton { text: "−10s"; enabled: enginePlayer.seekable; onClicked: app.seek(enginePlayer.position - 10000) }
+                ToolButton { visible: !app.compact; text: "−10s"; enabled: enginePlayer.seekable; onClicked: app.seek(enginePlayer.position - 10000) }
                 Button { text: app.playing ? "暂停" : "播放"; highlighted: true; onClicked: app.toggle() }
-                ToolButton { text: "+10s"; enabled: enginePlayer.seekable; onClicked: app.seek(enginePlayer.position + 10000) }
+                ToolButton { visible: !app.compact; text: "+10s"; enabled: enginePlayer.seekable; onClicked: app.seek(enginePlayer.position + 10000) }
                 Item { Layout.fillWidth: true }
                 ToolButton { text: engineAudio.muted ? "静音" : "音量"; onClicked: engineAudio.muted = !engineAudio.muted }
                 Slider {
-                    Layout.preferredWidth: 65
+                    Layout.preferredWidth: app.compact ? 54 : 85
                     from: 0
                     to: 1
                     value: engineAudio.volume
@@ -352,6 +352,20 @@ ApplicationWindow {
                 checkable: true
                 checked: app.keepControlsVisible
                 onTriggered: app.keepControlsVisible = checked
+            }
+            MenuItem {
+                visible: app.compact
+                height: visible ? implicitHeight : 0
+                text: "后退 10 秒"
+                enabled: enginePlayer.seekable
+                onTriggered: app.seek(enginePlayer.position - 10000)
+            }
+            MenuItem {
+                visible: app.compact
+                height: visible ? implicitHeight : 0
+                text: "快进 10 秒"
+                enabled: enginePlayer.seekable
+                onTriggered: app.seek(enginePlayer.position + 10000)
             }
             MenuItem { text: "上一项"; enabled: app.current > 0; onTriggered: app.playbackAt(app.current - 1) }
             MenuItem { text: "下一项"; enabled: app.current + 1 < app.queue.length; onTriggered: app.playbackAt(app.current + 1) }
