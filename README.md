@@ -2,7 +2,16 @@
 
 **一款用手势操控的 Windows 视频播放器。** 打开本地视频，然后张开手掌暂停或播放。不使用手势时，也可以用鼠标和键盘操作。
 
-[下载 Windows 版](https://github.com/mintoneko/PalmPlay/releases/latest) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/mintoneko/PalmPlay/issues)
+## Windows 下载
+
+| 版本 | 下载 | 如何运行 |
+| --- | --- | --- |
+| **Qt 原生预览（Windows x64）** | [下载已验证的 Qt ZIP](https://github.com/mintoneko/PalmPlay/releases/download/v2.0.0-preview.9/PalmPlay-Qt-Windows-x64.zip) · [Qt 使用指南与源码](https://github.com/mintoneko/PalmPlay/tree/qt-native/native) | 完整解压，打开 `PalmPlay.exe`。底部「手势」开关默认关闭。 |
+| **Electron 稳定版（Windows x64）** | [下载稳定版安装器](https://github.com/mintoneko/PalmPlay/releases/latest) · [稳定版更新记录](CHANGELOG.md) | 运行发布页里的 `Windows-x64-Setup.exe`。 |
+
+[查看所有发布](https://github.com/mintoneko/PalmPlay/releases) · [反馈问题](https://github.com/mintoneko/PalmPlay/issues)
+
+以下截图、快速开始与构建说明适用于 **Electron 稳定版**。
 
 ![PalmPlay 的深色播放器界面，右侧是摄像头预览和手势指南](docs/palmplay.png)
 
