@@ -1,6 +1,6 @@
 #include "GestureCamera.h"
 #include <QAudioOutput>
-#include <QCameraPermission>
+#include <QPermissions>
 #include <QCoreApplication>
 #include <QMediaDevices>
 #include <QVideoFrame>
@@ -73,11 +73,11 @@ void GestureCamera::start(){
 }
 void GestureCamera::stop(){
     permissionPending_=false;
-    if(!active_)return;
+    if(!active_){message(QStringLiteral("手势关闭"));return;}
     active_=false; ++generation_; busy_=false;
     if(camera_)camera_->stop();
     session_.setCamera(nullptr);camera_.reset();
-    dragging_=latched_=false;palmStart_=pinchStart_=-1;axis_=0;missing_=0;
+    dragging_=latched_=false;palmStart_=pinchStart_=-1;axis_=0;missing_=0;lastResult_=-1000;
     if(worker_)QMetaObject::invokeMethod(worker_,[this]{model_.reset();},Qt::QueuedConnection);
     message(QStringLiteral("手势关闭"));
     emit changed();
@@ -103,6 +103,8 @@ void GestureCamera::consume(const QVideoFrame &frame){
     },Qt::QueuedConnection);
 }
 void GestureCamera::apply(const std::optional<Pose>& value,qint64 now){
+    if(now-lastResult_>850){palmStart_=pinchStart_=-1;latched_=dragging_=false;axis_=0;}
+    lastResult_=now;
     if(!value){
         if(++missing_>=2){palmStart_=pinchStart_=-1;latched_=dragging_=false;axis_=0;}
         message(QStringLiteral("摄像头开启 · 等待手势"));return;

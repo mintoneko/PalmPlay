@@ -10,6 +10,8 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QTimer>
+#include <QSettings>
+#include <algorithm>
 #include <QVideoFrame>
 #include <QVideoSink>
 
@@ -17,7 +19,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.3");
+    app.setApplicationVersion("2.0.0-preview.4");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -57,7 +59,11 @@ int main(int argc, char **argv) {
     QMediaPlayer player;
     QAudioOutput audio;
     player.setAudioOutput(&audio);
-    audio.setVolume(.72);
+    QSettings settings;
+    audio.setVolume(std::clamp(settings.value("playback/volume", .72).toFloat(),0.0f,1.0f));
+    QObject::connect(&audio,&QAudioOutput::volumeChanged,&app,[&](float volume){
+        settings.setValue("playback/volume",volume);
+    });
     GestureCamera gestures(player,audio);
     QObject::connect(&player,&QMediaPlayer::positionChanged,&captions,&CaptionTrack::update);
     QObject::connect(&player,&QMediaPlayer::sourceChanged,&captions,&CaptionTrack::reset);

@@ -1,0 +1,12 @@
+PalmPlay Qt preview uses shared Qt libraries from Qt 6.8.3 (Qt Core, GUI, QML, Quick, Quick Controls and Multimedia). The applicable Qt notices and the LGPL/GPL texts supplied with this release are provided here. The source for the corresponding Qt version is available at:
+https://download.qt.io/archive/qt/6.8/6.8.3/single/
+
+The FFmpeg shared libraries are supplied through the Qt Multimedia SDK distribution; Qt's integration and build information for this SDK version is at:
+https://github.com/qt/qtmultimedia/tree/v6.8.3
+https://doc.qt.io/qt-6.8/qtmultimedia-building-ffmpeg-windows.html
+The open-source FFmpeg project and licensing information are at:
+https://ffmpeg.org/legal.html
+https://ffmpeg.org/download.html
+
+The separate gestures directory contains Google's unmodified MediaPipe C runtime 0.10.32 and its notice, and a Hand Landmarker model downloaded from Google's official model repository. MediaPipe source and Apache 2.0 notices:
+https://github.com/google-ai-edge/mediapipe/tree/v0.10.32

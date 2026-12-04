@@ -37,6 +37,8 @@ jobs:
           windeployqt --release --no-translations --qmldir native/qml dist/PalmPlay/PalmPlay.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item native/README.md dist/PalmPlay/README.md
+          Copy-Item native/vendor/licenses dist/PalmPlay/licenses -Recurse
+          Copy-Item native/vendor/licenses dist/PalmPlay/licenses -Recurse
           python native/tools/fetch_gestures.py dist/PalmPlay/gestures
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Launch deployed app and decode real media
@@ -47,11 +49,23 @@ jobs:
           $env:QT_MEDIA_BACKEND = 'ffmpeg'
           $env:QT_FORCE_STDERR_LOGGING = '1'
           $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
-          $movie = (Resolve-Path ui/demo.mp4).Path
-          $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--smoke', ('"' + $movie + '"')) -PassThru -RedirectStandardError smoke.txt
-          if (-not $p.WaitForExit(45000)) { $p.Kill(); throw "Qt smoke timed out" }
-          Get-Content smoke.txt
-          if ($p.ExitCode -ne 0) { throw "Qt smoke failed with exit code $($p.ExitCode)" }
+          foreach ($media in @('ui/demo.mp4','native/tests/codec-hevc.mkv','native/tests/codec-vp9.webm')) {
+            $movie = (Resolve-Path $media).Path
+            $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--smoke', ('"' + $movie + '"')) -PassThru -RedirectStandardError smoke.txt
+            $deadline = [DateTime]::UtcNow.AddSeconds(45)
+            $peak = 0
+            while (-not $p.HasExited -and [DateTime]::UtcNow -lt $deadline) {
+              $p.Refresh()
+              try { $peak = [Math]::Max($peak, $p.WorkingSet64) } catch {}
+              Start-Sleep -Milliseconds 100
+            }
+            if (-not $p.HasExited) { $p.Kill(); throw "Qt smoke timed out for $media" }
+            Write-Host ("Sampled peak Windows working set: {0:N1} MiB" -f ($peak / 1MB))
+            $p.Refresh()
+            Write-Host "Playback smoke for $media"
+            Get-Content smoke.txt
+            if ($p.ExitCode -ne 0) { throw "Qt smoke failed for $media with exit code $($p.ExitCode)" }
+          }
       - name: Validate the offline hand detector
         shell: pwsh
         run: |
