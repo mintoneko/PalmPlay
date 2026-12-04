@@ -1,14 +1,35 @@
-# PalmPlay Qt 预览
+# PalmPlay Qt
 
-这是原生 Qt 6 / C++ 的独立开发分支，旧稳定版仍在主分支。初版的播放后端是 Qt Multimedia（FFmpeg 后端），不是 Electron，也还没有启用 libmpv。控制栏与画面在同一个 Qt Quick 场景中，不是单独的浏览器或浮窗。
+PalmPlay 是一款 Windows 本地视频播放器。可选的摄像头手势用于播放、暂停、跳转和调整音量。Qt 版用 C++ 和 Qt Quick 实现，控制栏与视频在同一个窗口中。解码使用 Qt Multimedia 的 FFmpeg 后端，不依赖 Electron 或浏览器。
 
-解压所有文件后运行 PalmPlay.exe。Ctrl+O 打开本地视频，空格播放和暂停，左右方向键跳转，上下键调音量，Home 回到开头，F 全屏。可用 Windows「打开方式」将本地视频交给 PalmPlay。可拖进多个文件、打开列表、调整音量和倍速。在「更多」切换音轨或内嵌字幕，也可载入本地 SRT / VTT 字幕（UTF-8 或带 BOM 的 UTF-16）。点击「手势」开启本地摄像头识别：张掌停约半秒播放 / 暂停；捏合左右调进度、上下调音量。关闭或最小化会停止摄像头。视频和画面不会上传。实体摄像头尚未在 Windows 真机验证，本预览不等于旧版的全部功能。
+## 下载运行
 
-开发需 Qt 6.8+（Quick / Quick Controls / Multimedia）、CMake 和 C++17。使用 `cmake -S native -B build-native` 配置。Windows workflow 在部署目录启动程序并对真实视频帧、暂停和 seek 做端到端检查。
+从 [GitHub Releases](https://github.com/mintoneko/PalmPlay/releases) 下载 Qt 预览的 `PalmPlay-Qt-Windows-x64.zip`，**完整解压**后运行 `PalmPlay.exe`。程序旁的 DLL 和 `gestures/` 目录应保留。Qt 版目前为预览，原来的 Electron 版仍在主分支维护其历史发布。
 
-运行包的 gestures 目录含固定版本的 MediaPipe C DLL 与本地模型。源码开发可运行 python native/tools/fetch_gestures.py <程序目录>/gestures。
+## 使用
 
+| 操作 | 方法 |
+| --- | --- |
+| 打开视频 | 拖进窗口、Ctrl+O，或用 Windows「打开方式」 |
+| 编辑播放列表 | Ctrl+L；「添加」不中断当前视频，× 移除其它单项，「清空其余」保留当前视频 |
+| 播放控制 | 空格暂停，左右键跳转，上下键调音量，Home 回到片头，F 全屏 |
+| 上一项 / 下一项 | Ctrl+← / Ctrl+→ |
+| 字幕 | 播放时拖入一份 SRT/VTT，或 Ctrl+Shift+O；「更多」里可切换内嵌字幕或调整外挂字幕时间 |
+| 连续观看 | 「更多」里可调整倍速、设置 A/B 循环和定时暂停；关闭断点续播会清除历史位置 |
 
-### 连续观看
+### 手势与隐私
 
-「更多」里可以定时暂停、设置 A/B 循环，以及给外挂字幕加减时间偏移。歇一会儿回来，可从本机保存的位置续播；关掉「断点续播」会清除已有记录。手势误触时，把「张掌响应」设为「稳」。
+摄像头默认关闭。点击「手势」才开启，张掌停约半秒可切换播放 / 暂停；捏合左右移动跳转，上下移动调音量。误触时可把「更多 → 张掌响应」改为「稳」。关闭手势或最小化播放器会停止摄像头。识别在本机完成，视频和摄像头画面不会上传。
+
+Windows 自动测试覆盖 MP4/H.264、MKV/HEVC、WebM/VP9、部分播放控制和字幕，以及静态照片上的离线手势识别。实体摄像头响应、硬件解码与长时间播放尚未完成真机验收。
+
+## 从源码构建
+
+需要 CMake 3.21+、C++17、Qt 6.8（Quick、Quick Controls、Multimedia）。在仓库根目录执行：
+
+```sh
+cmake -S native -B build-native
+cmake --build build-native --config Release
+```
+
+Windows 可用 `windeployqt --qmldir native/qml` 部署 Qt 依赖。开发时运行 `python native/tools/fetch_gestures.py <程序目录>/gestures` 获取固定版本的 MediaPipe C DLL 和模型。Python 仅用于获取构建依赖，播放器本身不需要 Python。第三方许可见 [native/vendor/licenses](vendor/licenses/)。

@@ -38,7 +38,6 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item native/README.md dist/PalmPlay/README.md
           Copy-Item native/vendor/licenses dist/PalmPlay/licenses -Recurse
-          Copy-Item native/vendor/licenses dist/PalmPlay/licenses -Recurse
           python native/tools/fetch_gestures.py dist/PalmPlay/gestures
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Launch deployed app and decode real media
@@ -99,9 +98,10 @@ jobs:
           $exe = (Resolve-Path dist/PalmPlay/PalmPlay.exe).Path
           $one = (Resolve-Path ui/demo.mp4).Path
           $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
+          $subtitle = (Resolve-Path native/tests/demo.srt).Path
           $cases = @(
             @{ name = 'history'; argv = @('--history-smoke') },
-            @{ name = 'launch'; argv = @('--launch-smoke', ('"' + $one + '"'), ('"' + $two + '"')) }
+            @{ name = 'launch'; argv = @('--launch-smoke', '--launch-caption', ('"' + $subtitle + '"'), ('"' + $one + '"'), ('"' + $two + '"')) }
           )
           foreach ($case in $cases) {
             $p = Start-Process -FilePath $exe -ArgumentList $case.argv -PassThru -RedirectStandardError ($case.name + '.txt')

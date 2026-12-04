@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.5");
+    app.setApplicationVersion("2.0.0-preview.6");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -35,6 +35,7 @@ int main(int argc, char **argv) {
     args.addOption(subtitleSmoke);
     const QCommandLineOption launchSmoke("launch-smoke", "Check that shell file arguments enter the playlist.");
     args.addOption(launchSmoke);
+    args.addOption(QCommandLineOption("launch-caption", "Subtitle fixture for the launch smoke test.", "file"));
     const QCommandLineOption historySmoke("history-smoke", "Check resume boundaries and erase settings.");
     args.addOption(historySmoke);
     args.addPositionalArgument("video", "Local videos to open", "[video...]");
@@ -137,13 +138,36 @@ int main(int argc, char **argv) {
     if (engine.rootObjects().isEmpty()) return 2;
 
     if (args.isSet(launchSmoke)) {
-        const auto *window = engine.rootObjects().first();
+        auto *window = engine.rootObjects().first();
         const auto count = window->property("itemCount").toInt();
         const auto current = window->property("current").toInt();
         const bool passed = startupFiles.size() == 2 && count == 2 && current == 0
                             && player.source() == startupFiles.first().toUrl();
-        qInfo() << "Shell open adds both files to playlist:" << passed;
-        return passed ? 0 : 14;
+        if (!passed) return 14;
+        const auto second = startupFiles.at(1);
+        const auto first = startupFiles.at(0);
+        bool queuePassed = QMetaObject::invokeMethod(window, "removeQueued", Q_ARG(QVariant, QVariant(1)));
+        queuePassed = queuePassed && window->property("itemCount").toInt() == 1;
+        queuePassed = queuePassed && QMetaObject::invokeMethod(
+            window, "addFiles", Q_ARG(QVariant, QVariant(QVariantList{second})), Q_ARG(QVariant, QVariant(true)));
+        queuePassed = queuePassed && window->property("itemCount").toInt() == 2
+                      && player.source() == first.toUrl();
+        queuePassed = queuePassed && QMetaObject::invokeMethod(window, "playbackAt", Q_ARG(QVariant, QVariant(1)));
+        queuePassed = queuePassed && QMetaObject::invokeMethod(window, "clearQueued");
+        queuePassed = queuePassed && window->property("itemCount").toInt() == 1
+                      && window->property("current").toInt() == 0 && player.source() == second.toUrl();
+        const QString subtitle = args.value("launch-caption");
+        bool captionPassed = false;
+        if (!subtitle.isEmpty()) {
+            const auto url = QUrl::fromLocalFile(QFileInfo(subtitle).absoluteFilePath());
+            captionPassed = QMetaObject::invokeMethod(
+                window, "acceptFiles", Q_ARG(QVariant, QVariant(QVariantList{url})));
+            captionPassed = captionPassed && !captions.label().isEmpty()
+                            && player.source() == second.toUrl() && window->property("itemCount").toInt() == 1;
+        }
+        qInfo() << "Shell open, noninterrupting playlist edits and dropped subtitles:"
+                << passed << queuePassed << captionPassed;
+        return passed && queuePassed && captionPassed ? 0 : 14;
     }
     bool checked = false;
     if (args.isSet(smoke)) {
