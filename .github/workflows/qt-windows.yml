@@ -22,6 +22,9 @@ jobs:
           arch: win64_msvc2022_64
           modules: qtmultimedia
           cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Compile and deploy
         shell: pwsh
         run: |
@@ -34,6 +37,8 @@ jobs:
           windeployqt --release --no-translations --qmldir native/qml dist/PalmPlay/PalmPlay.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item native/README.md dist/PalmPlay/README.md
+          python native/tools/fetch_gestures.py dist/PalmPlay/gestures
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Launch deployed app and decode real media
         shell: pwsh
         run: |
@@ -47,6 +52,18 @@ jobs:
           if (-not $p.WaitForExit(45000)) { $p.Kill(); throw "Qt smoke timed out" }
           Get-Content smoke.txt
           if ($p.ExitCode -ne 0) { throw "Qt smoke failed with exit code $($p.ExitCode)" }
+      - name: Validate the offline hand detector
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $env:Path = "$env:SystemRoot\system32;$env:SystemRoot"
+          Invoke-WebRequest "https://storage.googleapis.com/mediapipe-assets/right_hands.jpg" -OutFile runner-fixture.jpg
+          $fixture = (Resolve-Path runner-fixture.jpg).Path
+          $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--gesture-smoke', ('"' + $fixture + '"')) -PassThru -RedirectStandardError gesture.txt
+          if (-not $p.WaitForExit(45000)) { $p.Kill(); throw "Gesture smoke timed out" }
+          Get-Content gesture.txt
+          if ($p.ExitCode -ne 0) { throw "Gesture smoke failed with exit code $($p.ExitCode)" }
       - name: Package validated ZIP
         shell: pwsh
         run: |

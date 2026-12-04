@@ -1,0 +1,1 @@
+The headers in include/mediapipe/tasks/c are unchanged from Google's MediaPipe v0.10.32 release. See MEDIAPIPE-LICENSE.txt. The preview's separate optional gesture runtime uses the C ABI from the official Google PyPI wheel; neither Python nor the wheel is required by the end-user application. The download and hashes are pinned in tools/fetch_gestures.py.

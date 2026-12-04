@@ -23,6 +23,7 @@ ApplicationWindow {
     property bool repeat: false
     readonly property bool playing: enginePlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool hasMedia: enginePlayer.source.toString().length > 0
+    onVisibilityChanged: if (visibility === Window.Minimized) gestureCamera.stop()
     function wake() { uiAwake = true; fade.restart() }
     function format(ms) {
         const seconds = Math.floor(Math.max(0, ms) / 1000)
@@ -109,6 +110,18 @@ ApplicationWindow {
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "想看的，直接播放。"; font.pixelSize: 39; font.bold: true; color: "#f3f0ff" }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "拖入视频，或从这台电脑选择。"; color: "#bcc1d4" }
         Button { anchors.horizontalCenter: parent.horizontalCenter; text: "打开视频"; highlighted: true; onClicked: pick.open() }
+    }
+    Rectangle {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 12
+        z: 5
+        radius: 9
+        height: 29
+        width: gestureLabel.implicitWidth + 20
+        color: "#db293939"
+        visible: gestureCamera.active || gestureCamera.status !== "手势关闭"
+        Label { id: gestureLabel; anchors.centerIn: parent; text: gestureCamera.status; color: "#d6fff1" }
     }
     Rectangle {
         id: panel

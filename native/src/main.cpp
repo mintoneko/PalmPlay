@@ -1,3 +1,5 @@
+#include "GestureCamera.h"
+#include <QPainter>
 #include <QAudioOutput>
 #include <QCommandLineParser>
 #include <QDebug>
@@ -14,22 +16,40 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.1");
+    app.setApplicationVersion("2.0.0-preview.2");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
     const QCommandLineOption smoke("smoke", "Validate a decoded frame, pause, and seek.", "file");
     args.addOption(smoke);
+    const QCommandLineOption gestureSmoke("gesture-smoke","Validate the offline model on a licensed test fixture.","image");
+    args.addOption(gestureSmoke);
     args.addPositionalArgument("video", "Local video to open");
     args.process(app);
 
+    if (args.isSet(gestureSmoke)) {
+        QImage image(args.value(gestureSmoke));
+        if(image.isNull()) return 9;
+        const QImage left=image.copy(0,0,image.width()/2,image.height()).scaled(360,382);
+        QImage composite(640,480,QImage::Format_RGBA8888); composite.fill(QColor("#24242b"));
+        { QPainter painter(&composite); painter.drawImage(140,45,left); }
+        HandModel model(app.applicationDirPath()+"/gestures");
+        if(!model.ready()){qWarning()<<"Gesture runtime failed to initialize";return 10;}
+        for(int i=0;i<10;i++){
+            const auto pose=model.detect(composite,120*(i+1));
+            if(pose&&pose->palm){qInfo()<<"Offline MediaPipe recognized an open palm";return 0;}
+        }
+        qWarning()<<"Expected open palm not detected";return 11;
+    }
     QMediaPlayer player;
     QAudioOutput audio;
     player.setAudioOutput(&audio);
     audio.setVolume(.72);
+    GestureCamera gestures(player,audio);
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("enginePlayer", &player);
     engine.rootContext()->setContextProperty("engineAudio", &audio);
+    engine.rootContext()->setContextProperty("gestureCamera", &gestures);
     engine.load(QUrl("qrc:/qml/Main.qml"));
     if (engine.rootObjects().isEmpty()) return 2;
 
