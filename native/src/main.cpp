@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.8");
+    app.setApplicationVersion("2.0.0-preview.9");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -38,6 +38,8 @@ int main(int argc, char **argv) {
     args.addOption(QCommandLineOption("launch-caption", "Subtitle fixture for the launch smoke test.", "file"));
     const QCommandLineOption historySmoke("history-smoke", "Check resume boundaries and erase settings.");
     args.addOption(historySmoke);
+    const QCommandLineOption trackSmoke("track-smoke", "Check multi-track media selection.", "file");
+    args.addOption(trackSmoke);
     args.addPositionalArgument("video", "Local videos to open", "[video...]");
     args.process(app);
 
@@ -182,6 +184,33 @@ int main(int argc, char **argv) {
         qInfo() << "Shell open, noninterrupting playlist edits and dropped subtitles:"
                 << passed << queuePassed << captionPassed << "camera off with switch:" << cameraControlReady;
         return passed && queuePassed && captionPassed ? 0 : 14;
+    }
+    if (args.isSet(trackSmoke)) {
+        audio.setMuted(true);
+        QObject::connect(&player, &QMediaPlayer::mediaStatusChanged, &app, [&](auto status) {
+            if (status != QMediaPlayer::LoadedMedia) return;
+            QTimer::singleShot(0, &app, [&] {
+                const auto audioNames = lifecycle.audioLabels();
+                const auto subtitleNames = lifecycle.subtitleLabels();
+                const auto details = lifecycle.videoDetails();
+                const bool names = audioNames.size() == 2 && subtitleNames.size() == 2 &&
+                                   audioNames.at(1).contains("Japanese") &&
+                                   subtitleNames.at(1).contains("Japanese") &&
+                                   details.contains("160");
+                player.setActiveAudioTrack(1);
+                player.setActiveSubtitleTrack(1);
+                const bool selectsBoth = player.activeAudioTrack() == 1 && player.activeSubtitleTrack() == 1;
+                player.setActiveAudioTrack(-1);
+                player.setActiveSubtitleTrack(-1);
+                const bool canDisable = player.activeAudioTrack() < 0 && player.activeSubtitleTrack() < 0;
+                qInfo() << "Track labels, video details and switching:" << audioNames << subtitleNames
+                        << details << names << selectsBoth << canDisable;
+                app.exit(names && selectsBoth && canDisable ? 0 : 16);
+            });
+        });
+        player.setSource(QUrl::fromLocalFile(QFileInfo(args.value(trackSmoke)).absoluteFilePath()));
+        QTimer::singleShot(12000, &app, [&] { app.exit(17); });
+        return app.exec();
     }
     bool checked = false;
     if (args.isSet(smoke)) {

@@ -115,7 +115,9 @@ jobs:
           $one = (Resolve-Path ui/demo.mp4).Path
           $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
           $subtitle = (Resolve-Path native/tests/demo.srt).Path
+          $fixture = (Resolve-Path native/tests/tracks.mkv).Path
           $cases = @(
+            @{ name = 'tracks'; argv = @('--track-smoke', ('"' + $fixture + '"')) },
             @{ name = 'history'; argv = @('--history-smoke') },
             @{ name = 'launch'; argv = @('--launch-smoke', '--launch-caption', ('"' + $subtitle + '"'), ('"' + $one + '"'), ('"' + $two + '"')) }
           )
