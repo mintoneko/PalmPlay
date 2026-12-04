@@ -235,7 +235,7 @@ ApplicationWindow {
             if (enginePlayer.mediaStatus !== MediaPlayer.EndOfMedia) return
             if (app.loopB >= 0) { enginePlayer.position = app.loopA; enginePlayer.play() }
             else if (app.repeat) { enginePlayer.position = 0; enginePlayer.play() }
-            else app.playbackAt(app.current + 1)
+            else if (lifecycle.autoAdvance) app.playbackAt(app.current + 1)
         }
     }
     VideoOutput {
@@ -428,6 +428,12 @@ ApplicationWindow {
                 onTriggered: app.markLoop()
             }
             MenuItem { text: "取消 A/B 循环"; enabled: app.loopA >= 0; onTriggered: { app.loopA = -1; app.loopB = -1 } }
+            MenuItem {
+                text: "自动播放下一项"
+                checkable: true
+                checked: lifecycle.autoAdvance
+                onTriggered: lifecycle.autoAdvance = checked
+            }
             MenuItem { text: "单片循环"; checkable: true; checked: app.repeat; onToggled: app.repeat = checked }
             Menu {
                 title: app.sleepDeadline ? "定时暂停 · 已开启" : "定时暂停"

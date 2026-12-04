@@ -96,7 +96,7 @@ int main(int argc, char **argv) {
     player.setAudioOutput(&audio);
     QSettings settings;
     ResumeStore history(settings);
-    PlaybackLifecycle lifecycle(player,history);
+    PlaybackLifecycle lifecycle(player, history, settings);
     bool restored = false;
     const auto savePosition = [&] { history.save(player.source(), player.duration(), player.position()); };
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, savePosition);

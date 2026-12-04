@@ -11,10 +11,11 @@ class PlaybackLifecycle final : public QObject {
     Q_PROPERTY(QStringList audioLabels READ audioLabels NOTIFY tracksChanged)
     Q_PROPERTY(QStringList subtitleLabels READ subtitleLabels NOTIFY tracksChanged)
     Q_PROPERTY(QString videoDetails READ videoDetails NOTIFY videoDetailsChanged)
+    Q_PROPERTY(bool autoAdvance READ autoAdvance WRITE setAutoAdvance NOTIFY autoAdvanceChanged)
     Q_PROPERTY(bool resumeEnabled READ resumeEnabled WRITE setResumeEnabled NOTIFY resumeEnabledChanged)
 public:
-    PlaybackLifecycle(QMediaPlayer &player, ResumeStore &history, QObject *parent=nullptr)
-        : QObject(parent), player_(player), history_(history) {
+    PlaybackLifecycle(QMediaPlayer &player, ResumeStore &history, QSettings &settings, QObject *parent=nullptr)
+        : QObject(parent), player_(player), history_(history), settings_(settings) {
         connect(&player_, &QMediaPlayer::tracksChanged, this, &PlaybackLifecycle::tracksChanged);
         connect(&player_, &QMediaPlayer::metaDataChanged, this, &PlaybackLifecycle::videoDetailsChanged);
     }
@@ -29,6 +30,12 @@ public:
         if (!codec.isEmpty()) parts.append(codec);
         return parts.join(QStringLiteral(" · "));
     }
+    bool autoAdvance() const { return settings_.value("playback/autoAdvance", true).toBool(); }
+    void setAutoAdvance(bool value) {
+        if (autoAdvance() == value) return;
+        settings_.setValue("playback/autoAdvance", value);
+        emit autoAdvanceChanged();
+    }
     bool resumeEnabled() const { return history_.enabled(); }
     void setResumeEnabled(bool enabled) {
         if (history_.enabled() == enabled) return;
@@ -40,6 +47,7 @@ public:
     }
 signals:
     void resumeEnabledChanged();
+    void autoAdvanceChanged();
     void tracksChanged();
     void videoDetailsChanged();
 private:
@@ -61,4 +69,5 @@ private:
 
     QMediaPlayer &player_;
     ResumeStore &history_;
+    QSettings &settings_;
 };
