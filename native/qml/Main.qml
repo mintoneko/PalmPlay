@@ -80,6 +80,11 @@ ApplicationWindow {
         if (i < current) current -= 1
         queue = next
     }
+    function clearQueued() {
+        if (current < 0) { queue = []; return }
+        queue = [queue[current]]
+        current = 0
+    }
     function leaveFullscreen() {
         if (returnToMaximized) showMaximized()
         else showNormal()
@@ -358,6 +363,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Label { Layout.fillWidth: true; text: "播放列表"; font.bold: true; font.pixelSize: 15 }
                 ToolButton { text: "添加"; onClicked: append.open() }
+                ToolButton { text: "清空其余"; enabled: app.itemCount > 1; onClicked: app.clearQueued() }
             }
             ListView {
                 Layout.fillWidth: true; Layout.fillHeight: true; clip: true
