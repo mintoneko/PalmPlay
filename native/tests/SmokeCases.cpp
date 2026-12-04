@@ -18,6 +18,7 @@
 
 SmokeCases::SmokeCases(QCommandLineParser &parser) : args(parser) {
     args.addOption(screenshot);
+    args.addOption(recovery);
     args.addOption(smoke);
     args.addOption(expect4k);
     args.addOption(gestureSmoke);
@@ -32,7 +33,7 @@ SmokeCases::SmokeCases(QCommandLineParser &parser) : args(parser) {
 bool SmokeCases::enabled() const {
     return args.isSet(smoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke) ||
            args.isSet(repeatSmoke) || args.isSet(gestureSmoke) || args.isSet(subtitleSmoke) ||
-           args.isSet(historySmoke) || args.isSet(screenshot);
+           args.isSet(historySmoke) || args.isSet(screenshot) || args.isSet(recovery);
 }
 
 std::optional<int> SmokeCases::early(QGuiApplication &app, CaptionTrack &captions) const {
@@ -86,6 +87,33 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
                                     PlaybackLifecycle &lifecycle, GestureCamera &gestures, CaptionTrack &captions,
                                     QObject *window, const QVariantList &startupFiles) const {
     QObject lifetime;
+    if (args.isSet(recovery)) {
+        auto *sink = player.videoSink();
+        if (!sink || startupFiles.size() != 2) return 28;
+        audio.setMuted(true);
+        QTimer poll;
+        bool recoveryStarted = false;
+        QObject::connect(&poll, &QTimer::timeout, &lifetime, [&] {
+            if (player.mediaStatus() != QMediaPlayer::InvalidMedia) return;
+            poll.stop();
+            const bool explainsFailure = window->property("playbackProblem").toBool() &&
+                window->property("problem").toString().contains("invalid-fixture.mp4");
+            if (!explainsFailure) { app.exit(29); return; }
+            recoveryStarted = true;
+            if (!QMetaObject::invokeMethod(window, "playbackAt", Q_ARG(QVariant, QVariant(1))))
+                app.exit(30);
+        });
+        QObject::connect(sink, &QVideoSink::videoFrameChanged, &lifetime, [&](const QVideoFrame &frame) {
+            if (!recoveryStarted || !frame.isValid()) return;
+            const bool recovered = player.source() == startupFiles.at(1).toUrl() &&
+                                   window->property("problem").toString().isEmpty();
+            qInfo() << "Invalid input displayed a message; the next item played:" << recovered;
+            app.exit(recovered ? 0 : 31);
+        });
+        poll.start(100);
+        QTimer::singleShot(12000, &lifetime, [&] { app.exit(32); });
+        return app.exec();
+    }
     if (args.isSet(screenshot)) {
         auto *quickWindow = qobject_cast<QQuickWindow *>(window);
         if (!quickWindow || startupFiles.size() != 1) return 24;

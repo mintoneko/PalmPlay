@@ -122,7 +122,10 @@ jobs:
           $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
           $subtitle = (Resolve-Path native/tests/demo.srt).Path
           $fixture = (Resolve-Path native/tests/tracks.mkv).Path
+          $invalid = Join-Path (Get-Location) 'invalid-fixture.mp4'
+          'Not a media file' | Set-Content $invalid
           $cases = @(
+            @{ name = 'recovery'; argv = @('--recovery-smoke', ('"' + $invalid + '"'), ('"' + $one + '"')) },
             @{ name = 'tracks'; argv = @('--track-smoke', ('"' + $fixture + '"')) },
             @{ name = 'history'; argv = @('--history-smoke') },
             @{ name = 'launch'; argv = @('--launch-smoke', '--launch-caption', ('"' + $subtitle + '"'), ('"' + $one + '"'), ('"' + $two + '"')) }
