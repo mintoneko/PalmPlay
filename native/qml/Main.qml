@@ -181,13 +181,27 @@ ApplicationWindow {
             anchors.fill: parent; anchors.margins: 7; spacing: 0
             RowLayout {
                 Layout.fillWidth: true
-                Label { text: app.format(enginePlayer.position); Layout.preferredWidth: 42 }
+                Label { text: app.format(seekBar.pressed ? seekBar.value : enginePlayer.position); Layout.preferredWidth: 42 }
                 Slider {
+                    id: seekBar
                     Layout.fillWidth: true
                     from: 0; to: Math.max(1, enginePlayer.duration)
-                    value: enginePlayer.position; enabled: enginePlayer.seekable
-                    onMoved: if (!pressed) app.seek(value)
-                    onPressedChanged: if (!pressed) app.seek(value)
+                    enabled: enginePlayer.seekable
+                    property bool dragging: false
+                    Binding {
+                        target: seekBar; property: "value"
+                        value: enginePlayer.position
+                        when: !seekBar.dragging
+                        restoreMode: Binding.RestoreNone
+                    }
+                    onMoved: if (!dragging) app.seek(value)
+                    onPressedChanged: {
+                        if (pressed) dragging = true
+                        else if (dragging) {
+                            app.seek(value)
+                            dragging = false
+                        }
+                    }
                     Accessible.name: "播放进度"
                 }
                 Label { text: app.format(enginePlayer.duration); Layout.preferredWidth: 42 }
