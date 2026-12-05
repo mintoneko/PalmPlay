@@ -33,5 +33,6 @@ private:
     QCommandLineOption launchSmoke{"launch-smoke", "Check that shell file arguments enter the playlist."};
     QCommandLineOption historySmoke{"history-smoke", "Check resume boundaries and erase settings."};
     QCommandLineOption trackSmoke{"track-smoke", "Check multi-track media selection.", "file"};
+    QCommandLineOption enduranceSmoke{"endurance-smoke", "Run 600 playlist decode, pause and seek cycles."};
     QCommandLineOption repeatSmoke{"playlist-smoke", "Exercise repeated source changes and seeks."};
 };

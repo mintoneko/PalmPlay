@@ -30,11 +30,12 @@ SmokeCases::SmokeCases(QCommandLineParser &parser) : args(parser) {
     args.addOption(historySmoke);
     args.addOption(trackSmoke);
     args.addOption(repeatSmoke);
+    args.addOption(enduranceSmoke);
 }
 
 bool SmokeCases::enabled() const {
     return args.isSet(smoke) || args.isSet(demoSmoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke) ||
-           args.isSet(repeatSmoke) || args.isSet(gestureSmoke) || args.isSet(subtitleSmoke) ||
+           args.isSet(repeatSmoke) || args.isSet(enduranceSmoke) || args.isSet(gestureSmoke) || args.isSet(subtitleSmoke) ||
            args.isSet(historySmoke) || args.isSet(screenshot) || args.isSet(recovery);
 }
 
@@ -209,8 +210,8 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
         });
         return app.exec();
     }
-    if (args.isSet(repeatSmoke))
-        return playlistSmoke(app, player, audio, window, startupFiles);
+    if (args.isSet(repeatSmoke) || args.isSet(enduranceSmoke))
+        return playlistSmoke(app, player, audio, window, startupFiles, args.isSet(enduranceSmoke) ? 600 : 32);
 
     if (args.isSet(launchSmoke)) {
         const auto count = window->property("itemCount").toInt();

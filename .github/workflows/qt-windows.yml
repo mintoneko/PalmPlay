@@ -4,6 +4,11 @@ on:
     branches: [qt-native]
     paths: ['native/**', '.github/workflows/qt-windows.yml']
   workflow_dispatch:
+    inputs:
+      endurance:
+        description: Run 600 playback switches and measure private memory drift
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -162,6 +167,10 @@ jobs:
           Get-Content playlist.txt -Tail 12
           Write-Host ("Camera-off playlist sampled peak working set: {0:N1} MiB" -f ($peak / 1MB))
           if ($p.ExitCode -ne 0) { throw "Playlist stress test failed ($($p.ExitCode))" }
+      - name: Run the optional playback endurance check
+        if: ${{ inputs.endurance || (github.event_name == 'push' && contains(github.event.head_commit.message, '[endurance]')) }}
+        shell: pwsh
+        run: ./native/tools/check-endurance.ps1 -Executable dist/PalmPlay/PalmPlay.exe -First ui/demo.mp4 -Second native/tests/codec-hevc.mkv
       - name: Start with the real Windows window plugin
         shell: pwsh
         run: |

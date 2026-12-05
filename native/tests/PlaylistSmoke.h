@@ -13,7 +13,7 @@
 // Stress the same playlist transport as the UI, alternating two resolutions so
 // a frame from the previous decoder cannot be mistaken for a successful switch.
 inline int playlistSmoke(QGuiApplication &app, QMediaPlayer &player, QAudioOutput &audio,
-                         QObject *window, const QVariantList &files) {
+                         QObject *window, const QVariantList &files, int cycles) {
     auto *sink = player.videoSink();
     if (!sink || files.size() != 2) return 18;
     QObject lifetime;
@@ -40,7 +40,7 @@ inline int playlistSmoke(QGuiApplication &app, QMediaPlayer &player, QAudioOutpu
             player.setPosition(850);
             QTimer::singleShot(200, &lifetime, [&] {
                 if (qAbs(player.position() - 850) > 350) { app.exit(21); return; }
-                if (++completed >= 32) {
+                if (++completed >= cycles) {
                     qInfo() << "Playlist source, resolution and pause/seek cycles:" << completed;
                     app.exit(0);
                     return;
@@ -54,7 +54,7 @@ inline int playlistSmoke(QGuiApplication &app, QMediaPlayer &player, QAudioOutpu
         qWarning() << "Playlist endurance test:" << issue;
         app.exit(22);
     });
-    QTimer::singleShot(60000, &lifetime, [&] {
+    QTimer::singleShot(cycles > 32 ? 540000 : 60000, &lifetime, [&] {
         qWarning() << "Playlist endurance test timed out after cycles:" << completed;
         app.exit(23);
     });
