@@ -2,7 +2,7 @@
 
 **用手势操控的 Windows 本地播放器。** 这是原生 C++ / Qt Quick 版的开发分支。旧 Electron 稳定版保留在 [main](https://github.com/mintoneko/PalmPlay/tree/main)。
 
-[下载已验证的 Qt Windows x64 ZIP](https://github.com/mintoneko/PalmPlay/releases/download/v2.0.0-preview.18/PalmPlay-Qt-Windows-x64.zip) · [Qt 预览发布](https://github.com/mintoneko/PalmPlay/releases) · [反馈问题](https://github.com/mintoneko/PalmPlay/issues)
+[下载已验证的 Qt Windows x64 ZIP](https://github.com/mintoneko/PalmPlay/releases/download/v2.0.0-preview.19/PalmPlay-Qt-Windows-x64.zip) · [Qt 预览发布](https://github.com/mintoneko/PalmPlay/releases) · [反馈问题](https://github.com/mintoneko/PalmPlay/issues)
 
 完整解压后运行 `PalmPlay.exe`，无需安装 Qt。可先点「试播示例」，也可打开本地视频，点击底部「手势」开启识别。摄像头默认关闭。
 
