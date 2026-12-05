@@ -17,7 +17,7 @@ GestureCamera::GestureCamera(QMediaPlayer &player,QAudioOutput &audio,QObject *p
     connect(&player_, &QMediaPlayer::sourceChanged, this, [this] {
         motions_.reset();
         // Drop in-flight poses captured while another video was playing.
-        sourceChangedAt_ = clock_.elapsed();
+        ignorePosesThrough_ = clock_.elapsed();
     });
 }
 GestureCamera::~GestureCamera(){
@@ -33,6 +33,17 @@ void GestureCamera::setHoldMs(int value) {
     holdMs_=value;
     motions_.reset();
     QSettings().setValue("gestures/hold",holdMs_);
+    emit changed();
+}
+void GestureCamera::setPractice(bool on) {
+    if (practice_ == on) return;
+    practice_ = on;
+    motions_.reset();
+    // A pose captured in one mode must not run as an action in the other.
+    ignorePosesThrough_ = clock_.elapsed();
+    if (active_)
+        status_ = practice_ ? QStringLiteral("手势练习 · 等待手势")
+                            : QStringLiteral("摄像头开启 · 等待手势");
     emit changed();
 }
 void GestureCamera::message(const QString &value){
@@ -116,7 +127,7 @@ void GestureCamera::consume(const QVideoFrame &frame){
         auto pose=ready?model_->detect(image,now):std::optional<Pose>{};
         QMetaObject::invokeMethod(this,[this,ready,pose,now,generation]{
             busy_=false;
-            if(generation!=generation_||!active_||now<=sourceChangedAt_)return;
+            if(generation!=generation_||!active_||now<=ignorePosesThrough_)return;
             if(!ready){stop();message(QStringLiteral("本地手势模型不可用"));return;}
             // Never act on an old pose after a CPU stall or long model startup.
             const auto delivered = clock_.elapsed();
@@ -128,6 +139,19 @@ void GestureCamera::consume(const QVideoFrame &frame){
 void GestureCamera::apply(const std::optional<Pose> &pose, qint64 now) {
     using Phase = GestureState::Phase;
     const auto motion = motions_.update(pose, now, holdMs_);
+    if (practice_) {
+        // Use the same recognizer, but never reach any player or audio action.
+        switch (motion.phase) {
+        case Phase::Waiting: message(QStringLiteral("手势练习 · 等待手势")); break;
+        case Phase::Holding: message(QStringLiteral("手势练习 · 保持张掌")); break;
+        case Phase::Toggled: message(QStringLiteral("手势练习 · 已识别张掌")); break;
+        case Phase::Pinched: message(QStringLiteral("手势练习 · 已识别捏合")); break;
+        case Phase::Seek: message(QStringLiteral("手势练习 · 已识别水平移动")); break;
+        case Phase::Volume: message(QStringLiteral("手势练习 · 已识别垂直移动")); break;
+        case Phase::Unchanged: break;
+        }
+        return;
+    }
     switch (motion.phase) {
     case Phase::Waiting: message(QStringLiteral("摄像头开启 · 等待手势")); break;
     case Phase::Holding: message(QStringLiteral("保持手掌张开")); break;

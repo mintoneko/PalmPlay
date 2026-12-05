@@ -134,7 +134,10 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
             poll.stop();
             const bool explainsFailure = window->property("playbackProblem").toBool() &&
                 window->property("problem").toString().contains("invalid-fixture.mp4");
-            if (!explainsFailure) { app.exit(29); return; }
+            auto *compatibility = window->findChild<QQuickItem *>("playbackCompatibilityHint");
+            if (!explainsFailure || !compatibility || !compatibility->isVisible()) {
+                app.exit(29); return;
+            }
             recoveryStarted = true;
             if (!QMetaObject::invokeMethod(window, "playbackAt", Q_ARG(QVariant, QVariant(1))))
                 app.exit(30);
@@ -215,6 +218,24 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
         const bool passed = startupFiles.size() == 2 && count == 2 && current == 0
                             && player.source() == startupFiles.first().toUrl();
         const bool cameraControlReady = window->findChild<QObject *>("gestureSwitch") && !gestures.active();
+        const auto *practiceOption = window->findChild<QObject *>("gesturePractice");
+        gestures.setPractice(true);
+        audio.setVolume(0.5f);
+        audio.setMuted(true);
+        const auto replayVertical = [&](qint64 start) {
+            gestures.apply(Pose{false, .2f, .45f, .45f}, start);
+            gestures.apply(Pose{false, .2f, .45f, .45f}, start+120);
+            gestures.apply(Pose{false, .2f, .45f, .15f}, start+240);
+        };
+        replayVertical(0);
+        const bool practiceIsolated = practiceOption && practiceOption->property("checked").toBool() &&
+            !gestures.active() && gestures.status() == QStringLiteral("\u624b\u52bf\u7ec3\u4e60 \u00b7 \u5df2\u8bc6\u522b\u5782\u76f4\u79fb\u52a8") &&
+            audio.isMuted() && qAbs(audio.volume()-0.5f)<0.01f;
+        gestures.setPractice(false);
+        replayVertical(400);
+        const bool controlsRestored = !audio.isMuted();
+        gestures.stop();
+        qInfo() << "Practice identifies a gesture without controlling audio:" << practiceIsolated << controlsRestored;
         // Verify the breakpoint without relying on window-manager resize events in CI.
         QVariant narrow, wide;
         const bool compactLayout =
@@ -229,7 +250,7 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
         const bool scaleChanged = videoSurface && originalFill != videoSurface->property("fillMode").toInt();
         lifecycle.setCropVideo(false);
         qInfo() << "Compact layout and aspect crop:" << compactLayout << scaleChanged;
-        if (!passed || !cameraControlReady || !compactLayout || !scaleChanged) return 14;
+        if (!passed || !cameraControlReady || !practiceIsolated || !controlsRestored || !compactLayout || !scaleChanged) return 14;
         const auto second = startupFiles.at(1);
         const auto first = startupFiles.at(0);
         bool queuePassed = QMetaObject::invokeMethod(window, "removeQueued", Q_ARG(QVariant, QVariant(1)));

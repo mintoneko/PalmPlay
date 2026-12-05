@@ -412,7 +412,7 @@ ApplicationWindow {
                 }
                 ToolButton {
                     objectName: "gestureSwitch"
-                    text: gestureCamera.active ? "手势开" : "手势"
+                    text: gestureCamera.active ? (gestureCamera.practice ? "练习" : "手势开") : "手势"
                     Accessible.name: "切换摄像头手势"
                     ToolTip.visible: hovered
                     ToolTip.text: "切换摄像头手势 (Ctrl+Shift+G)"
@@ -585,7 +585,16 @@ ApplicationWindow {
             }
             OptionMenu {
                 hostWindow: app
-                title: "张掌响应"
+                title: "手势"
+                MenuItem {
+                    objectName: "gesturePractice"
+                    text: "练习模式（只识别，不控制）"
+                    checkable: true
+                    checked: gestureCamera.practice
+                    onTriggered: gestureCamera.practice = checked
+                }
+                MenuSeparator {}
+                MenuItem { text: "张掌停留时间"; enabled: false }
                 MenuItem { text: "快 · 0.35 秒"; checkable: true; checked: gestureCamera.holdMs === 350; onTriggered: gestureCamera.holdMs = 350 }
                 MenuItem { text: "标准 · 0.55 秒"; checkable: true; checked: gestureCamera.holdMs === 550; onTriggered: gestureCamera.holdMs = 550 }
                 MenuItem { text: "稳 · 0.85 秒"; checkable: true; checked: gestureCamera.holdMs === 850; onTriggered: gestureCamera.holdMs = 850 }
@@ -669,6 +678,16 @@ ApplicationWindow {
                 text: "重试"
                 visible: app.playbackProblem && app.current >= 0
                 onClicked: app.playbackAt(app.current)
+            }
+            ToolButton {
+                objectName: "playbackCompatibilityHint"
+                text: "试用软解"
+                visible: app.playbackProblem && !lifecycle.softwareDecodingAtLaunch
+                onClicked: {
+                    lifecycle.softwareDecoding = true
+                    app.playbackProblem = false
+                    app.problem = "已选择软件解码。重启 PalmPlay 后重试；损坏的文件仍可能无法播放。"
+                }
             }
             ToolButton {
                 text: "×"
