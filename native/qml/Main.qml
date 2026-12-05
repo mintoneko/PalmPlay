@@ -310,7 +310,17 @@ ApplicationWindow {
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "PALMPLAY  /  QT"; color: "#bdaeff"; font.letterSpacing: 3; font.bold: true }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "想看的，直接播放。"; font.pixelSize: 39; font.bold: true; color: "#f3f0ff" }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "拖入视频，或从这台电脑选择。"; color: "#bcc1d4" }
-        Button { anchors.horizontalCenter: parent.horizontalCenter; text: "打开视频"; highlighted: true; onClicked: pick.open() }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 8
+            Button { text: "打开视频"; highlighted: true; onClicked: pick.open() }
+            Button {
+                objectName: "playBundledSample"
+                text: "试播示例"
+                visible: bundledSample.toString().length > 0
+                onClicked: app.addFiles([bundledSample])
+            }
+        }
     }
     Rectangle {
         anchors.top: parent.top

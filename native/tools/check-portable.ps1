@@ -35,6 +35,13 @@ try {
     if (-not $p.CloseMainWindow() -or -not $p.WaitForExit(12000) -or $p.ExitCode -ne 0) {
         throw "The unpacked app did not close normally."
     }
+    $demoLog = Join-Path $into 'play-sample.log'
+    $p = Start-Process -FilePath $exe -WorkingDirectory $env:SystemRoot -ArgumentList '--demo-smoke' -PassThru -RedirectStandardError $demoLog
+    if (-not $p.WaitForExit(30000) -or $p.ExitCode -ne 0) {
+        if (Test-Path -LiteralPath $demoLog) { Get-Content -LiteralPath $demoLog }
+        throw "The unpacked app could not play its sample ($($p.ExitCode))."
+    }
+    Get-Content -LiteralPath $demoLog
 } finally {
     if ($p -and -not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
     if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 12 }

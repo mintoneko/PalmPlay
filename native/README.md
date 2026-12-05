@@ -4,7 +4,7 @@ PalmPlay 是一款 Windows 本地视频播放器。可选的摄像头手势用�
 
 ## 下载运行
 
-从 [GitHub Releases](https://github.com/mintoneko/PalmPlay/releases) 下载 Qt 预览的 `PalmPlay-Qt-Windows-x64.zip`，**完整解压**后运行 `PalmPlay.exe`。程序旁的 DLL 和 `gestures/` 目录应保留。Qt 版目前为预览，原来的 Electron 版仍在主分支维护其历史发布。
+从 [GitHub Releases](https://github.com/mintoneko/PalmPlay/releases) 下载 Qt 预览的 `PalmPlay-Qt-Windows-x64.zip`，**完整解压**后运行 `PalmPlay.exe`。程序旁的 DLL 和 `gestures/` 目录应保留。没准备本地视频时，可以在欢迎页点「试播示例」测试离线播放。Qt 版目前为预览，原来的 Electron 版仍在主分支维护其历史发布。
 
 ## 使用
 

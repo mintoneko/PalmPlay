@@ -36,6 +36,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force dist/PalmPlay | Out-Null
           Copy-Item build-native/Release/PalmPlay.exe dist/PalmPlay/
+          Copy-Item "build-native/Release/Dusk Orbit.mp4" dist/PalmPlay/
           windeployqt --release --no-translations --qmldir native/qml dist/PalmPlay/PalmPlay.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           @('[Paths]', 'Plugins=.', 'QmlImports=qml') | Set-Content dist/PalmPlay/qt.conf -Encoding ascii

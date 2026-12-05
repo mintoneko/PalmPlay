@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     app.setOrganizationName("PalmPlay");
     app.setApplicationName("PalmPlayQt");
-    app.setApplicationVersion("2.0.0-preview.17");
+    app.setApplicationVersion("2.0.0-preview.18");
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
@@ -92,6 +92,9 @@ int main(int argc, char **argv) {
         if (f.isFile() && f.isReadable()) startupFiles.append(QUrl::fromLocalFile(f.absoluteFilePath()));
         else if (unavailableFiles.size() < 4) unavailableFiles.append(f.fileName().left(80));
     }
+    const QFileInfo sample(app.applicationDirPath() + "/Dusk Orbit.mp4");
+    engine.rootContext()->setContextProperty("bundledSample",
+        sample.isFile() && sample.isReadable() ? QUrl::fromLocalFile(sample.absoluteFilePath()) : QUrl{});
     engine.rootContext()->setContextProperty("startupFiles", startupFiles);
     engine.rootContext()->setContextProperty("unavailableFiles", unavailableFiles);
     engine.load(QUrl("qrc:/qml/Main.qml"));

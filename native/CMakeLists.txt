@@ -13,6 +13,15 @@ if(MSVC)
     target_compile_options(PalmPlay PRIVATE /utf-8)
 endif()
 
+# Ship the existing local sample beside the executable, rather than streaming
+# it or adding media data to the executable's memory-mapped resources.
+add_custom_command(TARGET PalmPlay POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/../ui/demo.mp4"
+        "$<TARGET_FILE_DIR:PalmPlay>/Dusk Orbit.mp4"
+    VERBATIM
+)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(palmplay_gesture_state_test tests/gesture-state.cpp)

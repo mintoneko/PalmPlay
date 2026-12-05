@@ -21,6 +21,7 @@ SmokeCases::SmokeCases(QCommandLineParser &parser) : args(parser) {
     args.addOption(screenshot);
     args.addOption(recovery);
     args.addOption(smoke);
+    args.addOption(demoSmoke);
     args.addOption(expect4k);
     args.addOption(gestureSmoke);
     args.addOption(subtitleSmoke);
@@ -32,7 +33,7 @@ SmokeCases::SmokeCases(QCommandLineParser &parser) : args(parser) {
 }
 
 bool SmokeCases::enabled() const {
-    return args.isSet(smoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke) ||
+    return args.isSet(smoke) || args.isSet(demoSmoke) || args.isSet(launchSmoke) || args.isSet(trackSmoke) ||
            args.isSet(repeatSmoke) || args.isSet(gestureSmoke) || args.isSet(subtitleSmoke) ||
            args.isSet(historySmoke) || args.isSet(screenshot) || args.isSet(recovery);
 }
@@ -284,7 +285,7 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
         return app.exec();
     }
     bool checked = false;
-    if (args.isSet(smoke)) {
+    if (args.isSet(smoke) || args.isSet(demoSmoke)) {
         auto *sink = player.videoSink();
         if (!sink) return 3;
         audio.setMuted(true);
@@ -324,8 +325,15 @@ std::optional<int> SmokeCases::run(QGuiApplication &app, QMediaPlayer &player, Q
             qWarning() << "Qt playback test:" << s;
             app.exit(8);
         });
-        player.setSource(QUrl::fromLocalFile(QFileInfo(args.value(smoke)).absoluteFilePath()));
-        player.play();
+        if (args.isSet(demoSmoke)) {
+            auto *button = window->findChild<QQuickItem *>("playBundledSample");
+            const auto expected = QUrl::fromLocalFile(app.applicationDirPath() + "/Dusk Orbit.mp4");
+            if (!button || !button->isVisible() || player.source().isValid() ||
+                !QMetaObject::invokeMethod(button, "clicked") || player.source() != expected) return 33;
+        } else {
+            player.setSource(QUrl::fromLocalFile(QFileInfo(args.value(smoke)).absoluteFilePath()));
+            player.play();
+        }
         QTimer::singleShot(25000, &lifetime, [&] { qWarning() << "Qt playback test timed out"; app.exit(7); });
         return app.exec();
     }
