@@ -2,7 +2,7 @@
 
 - 标题：`PalmPlay Qt v<版本> · Windows x64`，与 Git 标签一致。
 - 预览使用 `v2.0.0-preview.N`，标为 GitHub Pre-release，不替换现有正式版。
-- 实体摄像头、硬件解码、长时间播放通过真机验收后才发 `v2.0.0`；第一个正式修复是 `v2.0.1`。
+- 正式版使用 `vX.Y.Z`，第一个修复为 `v2.0.1`。Windows 自动回归必须先通过；发布说明另外列出尚未真机验证的能力，不把自动测试当成硬件验收。
 - 固定上传 `PalmPlay-Qt-Windows-x64.zip` 与 `PalmPlay-Qt-Windows-x64.sha256`，用相同提交的 Windows CI 产物，验证 ZIP 和校验值。
 - 用户从 Releases 下载；Tags 的 zip/tar.gz 是 GitHub 自动打包的源码。不要为了统一显示重打历史 Git 标签。
 
