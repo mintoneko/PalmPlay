@@ -8,4 +8,4 @@
 
 ![Windows 150% 缩放下的 PalmPlay Qt 窗口，正在播放 Dusk Orbit](docs/palmplay-qt.png)
 
-查看 [Qt 使用指南与源码构建方法](native/README.md)。Windows 自动测试不等同于实体摄像头、硬件解码或高 DPI 真机验收。
+查看 [Qt 使用指南与源码构建方法](native/README.md)。Windows 自动测试不等同于实体摄像头、硬件解码或高 DPI 真机验收。 [发布约定](.github/qt-release-template.md)。
