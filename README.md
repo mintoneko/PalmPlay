@@ -6,8 +6,10 @@
 
 Windows 本地播放器 · Qt / C++ · 离线手势识别
 
-[**下载 Qt 预览 · Windows x64**](https://github.com/mintoneko/PalmPlay/releases/download/v2.0.0-preview.19/PalmPlay-Qt-Windows-x64.zip)
-&nbsp;·&nbsp; [发布说明](https://github.com/mintoneko/PalmPlay/releases/tag/v2.0.0-preview.19)
+[![Windows CI](https://github.com/mintoneko/PalmPlay/actions/workflows/qt-windows.yml/badge.svg?branch=main)](https://github.com/mintoneko/PalmPlay/actions/workflows/qt-windows.yml)
+
+[**下载 v2.0.0 · Windows x64**](https://github.com/mintoneko/PalmPlay/releases/download/v2.0.0/PalmPlay-Qt-Windows-x64.zip)
+&nbsp;·&nbsp; [发布说明](https://github.com/mintoneko/PalmPlay/releases/tag/v2.0.0)
 &nbsp;·&nbsp; [反馈问题](https://github.com/mintoneko/PalmPlay/issues)
 
 ![Windows 上的 PalmPlay Qt 界面截图，正在播放离线示例 Dusk Orbit](docs/palmplay-qt-hero.png)
@@ -34,7 +36,7 @@ Qt 版支持外挂与内嵌字幕、多音轨、播放列表、倍速、断点�
 
 ## 源码与兼容性
 
-- [Qt 源码](https://github.com/mintoneko/PalmPlay/tree/main/native) · [使用与构建方法](https://github.com/mintoneko/PalmPlay/blob/main/native/README.md) · [Windows 真机验收清单](https://github.com/mintoneko/PalmPlay/blob/main/native/docs/windows-acceptance.md)
+- [Qt 源码](https://github.com/mintoneko/PalmPlay/tree/v2.0.0/native) · [使用与构建方法](https://github.com/mintoneko/PalmPlay/blob/v2.0.0/native/README.md) · [Windows 真机验收清单](https://github.com/mintoneko/PalmPlay/blob/v2.0.0/native/docs/windows-acceptance.md)
 - Windows 自动测试覆盖正常解压启动、字幕、音轨、4K 短片软解和 150% 缩放。实体摄像头、显卡硬解和长时间真机播放仍待验证。
 - 当前源码只包含 Qt 版。已发布的旧版本保留在 [历史发布](https://github.com/mintoneko/PalmPlay/releases)。
 
