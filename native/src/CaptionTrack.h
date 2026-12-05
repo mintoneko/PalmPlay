@@ -21,7 +21,7 @@ public:
 signals:
     void changed();
 private:
-    struct Cue { qint64 a,b; QString text; };
+    struct Cue { qint64 a,b; QString text; qint64 prefixEnd=0; };
     QList<Cue> cues_;
     QString text_,label_;
     int delay_=0;

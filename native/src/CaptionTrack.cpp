@@ -13,6 +13,18 @@ qint64 parseTime(const QString &raw) {
     return m.hasMatch()?m.captured(1).toLongLong()*3600000+m.captured(2).toInt()*60000+
                         m.captured(3).toInt()*1000+m.captured(4).toInt():-1;
 }
+
+// Render supported WebVTT spans as text, never as HTML. Decode the six WebVTT
+// escapes after removing source markup, so escaped <i> is kept as literal text.
+// Reference: https://www.w3.org/TR/webvtt1/#webvtt-cue-text
+QString plainWebVtt(QString text) {
+    static const QRegularExpression markup(
+        R"(<\/?(?:b|i|u|c|v|lang|ruby|rt)(?:\.[^ \t\n.<>]+)*(?:[ \t]+[^<>\n]*)?>|<(?:(?:\d+):)?\d{2}:\d{2}\.\d{3}>)");
+    text.remove(markup);
+    text.replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", QString(QChar(0x00a0)))
+        .replace("&lrm;", QString(QChar(0x200e))).replace("&rlm;", QString(QChar(0x200f))).replace("&amp;", "&");
+    return text;
+}
 }
 
 bool CaptionTrack::load(const QUrl &url) {
@@ -26,21 +38,35 @@ bool CaptionTrack::load(const QUrl &url) {
     data.replace("\r\n","\n").replace('\r','\n');
     static const QRegularExpression split(R"(\n[ \t]*\n+)");
     static const QRegularExpression timing(R"(^(\S+)\s+-->\s+(\S+))");
+    static const QRegularExpression webVttHeader(R"(^WEBVTT(?:[ \t]|\n|$))");
+    static const QRegularExpression webVttComment(R"(^NOTE(?:[ \t]|\n|$))");
+    const bool webVtt=webVttHeader.match(data).hasMatch();
     QList<Cue> parsed;
     for(const auto &part:data.split(split,Qt::SkipEmptyParts)){
+        if(webVtt && (webVttHeader.match(part).hasMatch() || webVttComment.match(part).hasMatch()))
+            continue;
         const auto lines=part.split('\n');
         for(int i=0;i<lines.size();++i){
             const auto m=timing.match(lines[i].trimmed());
             if(!m.hasMatch())continue;
             const auto a=parseTime(m.captured(1)), b=parseTime(m.captured(2));
-            const auto body=lines.mid(i+1).join('\n').trimmed().left(1800);
+            QString body=lines.mid(i+1).join('\n').trimmed();
+            if(webVtt) body=plainWebVtt(std::move(body)).trimmed();
+            body.truncate(1800);
             if(a>=0&&b>a&&!body.isEmpty())parsed.append({a,b,body});
             break;
         }
         if(parsed.size()>=20000)break;
     }
     if(parsed.isEmpty())return false;
-    std::sort(parsed.begin(),parsed.end(),[](const Cue &a,const Cue &b){return a.a<b.a;});
+    std::stable_sort(parsed.begin(),parsed.end(),[](const Cue &a,const Cue &b){return a.a<b.a;});
+    // Index the latest end time through each cue to skip expired prefixes,
+    // including after seeking backward or when end times are out of order.
+    qint64 latestEnd=0;
+    for (auto &cue : parsed) {
+        latestEnd=std::max(latestEnd,cue.b);
+        cue.prefixEnd=latestEnd;
+    }
     delay_=0;
     cues_=std::move(parsed);text_.clear();label_=QFileInfo(file.fileName()).fileName();
     emit changed();return true;
@@ -62,10 +88,11 @@ void CaptionTrack::update(qint64 t){
     if(cues_.isEmpty())return;
     t-=delay_;
     QStringList show;
-    for(const auto &cue:cues_){
-        if(cue.a>t)break;
-        if(cue.b>t&&show.size()<4)show<<cue.text;
-    }
+    const auto end=cues_.cend();
+    auto it=std::upper_bound(cues_.cbegin(),end,t,
+                             [](qint64 time,const Cue &cue){return time<cue.prefixEnd;});
+    for(;it!=end&&it->a<=t&&show.size()<4;++it)
+        if(it->b>t)show<<it->text;
     const QString next=show.join('\n');
     if(next!=text_){text_=next;emit changed();}
 }

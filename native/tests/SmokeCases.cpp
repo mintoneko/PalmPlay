@@ -7,6 +7,7 @@
 #include <QAudioOutput>
 #include <QDebug>
 #include <QFileInfo>
+#include <QDir>
 #include <QGuiApplication>
 #include <QPainter>
 #include <QQuickWindow>
@@ -60,9 +61,27 @@ std::optional<int> SmokeCases::early(QGuiApplication &app, CaptionTrack &caption
         captions.setDelay(500);
         const bool delayed=!captions.text().isEmpty();
         captions.update(2050);
-        const bool pass=inside&&expired&&delayed&&captions.text().isEmpty();
-        qInfo()<<"Local SRT timed cue passed:"<<pass;
-        return pass?0:13;
+        const bool srt=inside&&expired&&delayed&&captions.text().isEmpty();
+        qInfo()<<"Local SRT timed cue passed:"<<srt;
+        const QFileInfo fixture(args.value(subtitleSmoke));
+        const auto vtt = QUrl::fromLocalFile(fixture.absoluteDir().filePath("demo.vtt"));
+        if (!srt || !captions.load(vtt) || captions.delay() != 0) return 13;
+        const auto opening = QStringLiteral("Hello & world\n<i> &lt; \u4e2d\u6587");
+        captions.update(300);
+        const bool skipsNotes = captions.text().isEmpty();
+        captions.update(750);
+        const bool cleanText = captions.text() == opening;
+        captions.update(1250);
+        const bool overlaps = captions.text() == opening + QStringLiteral("\nSecond subtitle");
+        captions.update(1600);
+        const bool expiresOne = captions.text() == QStringLiteral("Second subtitle");
+        captions.update(500);
+        const bool seeksBack = captions.text() == opening;
+        captions.update(2000);
+        const bool leavesEnd = captions.text().isEmpty();
+        qInfo() << "Local WebVTT ignores notes, renders plain text and preserves overlap:"
+                << skipsNotes << cleanText << overlaps << expiresOne << seeksBack << leavesEnd;
+        return skipsNotes && cleanText && overlaps && expiresOne && seeksBack && leavesEnd ? 0 : 13;
     }
     if (args.isSet(historySmoke)) {
         QTemporaryDir temp;

@@ -1,0 +1,14 @@
+WEBVTT
+
+NOTE This block should never appear in the player.
+00:00.200 --> 00:01.700
+Not a subtitle.
+
+opening
+00:00.500 --> 00:01.500 align:center
+<v Narrator><c.highlight>Hello &amp; <i>world</i></c></v>
+&lt;i&gt; &amp;lt; 中文
+
+overlap
+00:01.000 --> 00:02.000
+<00:01.030>Second subtitle
