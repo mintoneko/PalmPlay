@@ -1,6 +1,6 @@
 # 参与 PalmPlay 开发
 
-首次运行、依赖和测试命令见 [README](README.md)。
+首次运行见 [README](README.md)，CMake、Qt 依赖和自动测试见 [Qt 开发说明](native/README.md)，发布格式见 [发布约定](.github/qt-release-template.md)。
 
 - 每次提交聚焦一个行为改变，附上能失败并在修复后通过的测试。没有明显用户影响的代码整理可直接写在提交中，无需单列发布说明。
 - 改了安装、使用方式、支持范围或测试命令，就一起更新 README。主页面负责帮助用户上手，不复制发布日志。

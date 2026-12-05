@@ -1,7 +1,7 @@
-name: Qt Windows preview
+name: PalmPlay Windows
 on:
   push:
-    branches: [qt-native]
+    branches: [main]
     paths: ['native/**', '.github/workflows/qt-windows.yml']
   workflow_dispatch:
     inputs:
@@ -63,7 +63,7 @@ jobs:
           }
           Remove-Item Env:QT_FFMPEG_DECODING_HW_DEVICE_TYPES -ErrorAction SilentlyContinue
           $unicodeMovie = Join-Path (Get-Location) '本地 测试.mp4'
-          Copy-Item ui/demo.mp4 $unicodeMovie
+          Copy-Item native/assets/demo.mp4 $unicodeMovie
           foreach ($media in @($unicodeMovie,'native/tests/codec-hevc.mkv','native/tests/codec-vp9.webm','native/tests/codec-4k.mp4')) {
             $movie = (Resolve-Path $media).Path
             $arguments = @('--software-decoding', '--smoke', ('"' + $movie + '"'))
@@ -124,7 +124,7 @@ jobs:
             Remove-Item "Env:$name" -ErrorAction SilentlyContinue
           }
           $exe = (Resolve-Path dist/PalmPlay/PalmPlay.exe).Path
-          $one = (Resolve-Path ui/demo.mp4).Path
+          $one = (Resolve-Path native/assets/demo.mp4).Path
           $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
           $subtitle = (Resolve-Path native/tests/demo.srt).Path
           $fixture = (Resolve-Path native/tests/tracks.mkv).Path
@@ -153,7 +153,7 @@ jobs:
           foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
             Remove-Item "Env:$name" -ErrorAction SilentlyContinue
           }
-          $one = (Resolve-Path ui/demo.mp4).Path
+          $one = (Resolve-Path native/assets/demo.mp4).Path
           $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
           $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--playlist-smoke', ('"' + $one + '"'), ('"' + $two + '"')) -PassThru -RedirectStandardError playlist.txt
           $deadline = [DateTime]::UtcNow.AddSeconds(70)
@@ -170,7 +170,7 @@ jobs:
       - name: Run the optional playback endurance check
         if: ${{ inputs.endurance || (github.event_name == 'push' && contains(github.event.head_commit.message, '[endurance]')) }}
         shell: pwsh
-        run: ./native/tools/check-endurance.ps1 -Executable dist/PalmPlay/PalmPlay.exe -First ui/demo.mp4 -Second native/tests/codec-hevc.mkv
+        run: ./native/tools/check-endurance.ps1 -Executable dist/PalmPlay/PalmPlay.exe -First native/assets/demo.mp4 -Second native/tests/codec-hevc.mkv
       - name: Start with the real Windows window plugin
         shell: pwsh
         run: |
@@ -181,7 +181,7 @@ jobs:
           foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
             Remove-Item "Env:$name" -ErrorAction SilentlyContinue
           }
-          $one = (Resolve-Path ui/demo.mp4).Path
+          $one = (Resolve-Path native/assets/demo.mp4).Path
           $two = (Resolve-Path native/tests/codec-hevc.mkv).Path
           $subtitle = (Resolve-Path native/tests/demo.srt).Path
           Remove-Item dist/PalmPlay/platforms/qoffscreen.dll
@@ -202,7 +202,7 @@ jobs:
           foreach ($name in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
             Remove-Item "Env:$name" -ErrorAction SilentlyContinue
           }
-          $clip = (Resolve-Path ui/demo.mp4).Path
+          $clip = (Resolve-Path native/assets/demo.mp4).Path
           $shot = Join-Path (Get-Location) "qt-windows-150.png"
           $p = Start-Process -FilePath (Resolve-Path dist/PalmPlay/PalmPlay.exe) -ArgumentList @('--window-smoke', ('"' + $shot + '"'), ('"' + $clip + '"')) -PassThru -RedirectStandardError window-ui.txt
           if (-not $p.WaitForExit(15000)) { $p.Kill(); Get-Content window-ui.txt -Tail 12; throw "Scaled window test timed out" }
@@ -221,7 +221,7 @@ jobs:
           (Get-FileHash PalmPlay-Qt-Windows-x64.zip -Algorithm SHA256).Hash + '  PalmPlay-Qt-Windows-x64.zip' | Set-Content PalmPlay-Qt-Windows-x64.sha256
       - name: Extract release ZIP and open it normally
         shell: pwsh
-        run: ./native/tools/check-portable.ps1 -Zip PalmPlay-Qt-Windows-x64.zip -Fixture ui/demo.mp4
+        run: ./native/tools/check-portable.ps1 -Zip PalmPlay-Qt-Windows-x64.zip -Fixture native/assets/demo.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: PalmPlay-Qt-Windows-x64
